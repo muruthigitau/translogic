@@ -1,77 +1,110 @@
-import React, { useState, useEffect } from "react";
-import Datepicker from "react-tailwindcss-datepicker";
+import { forwardRef, useEffect, useState } from "react";
+import ReactDatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
-// Function to format date for display (e.g. from "2025-01-31" to "31-01-2025")
+const DatePicker = ReactDatePicker.default || ReactDatePicker;
+
 const formatDateDisplay = (dateInput) => {
   if (!dateInput) return "";
   let dateStr;
-
-  // Check if the input is a Date object
   if (dateInput instanceof Date) {
-    // Format the Date object into a string in 'yyyy-mm-dd' format
     dateStr = dateInput.toISOString().split("T")[0];
   } else {
-    // If it's a string, ensure it matches the expected format
     dateStr = String(dateInput);
   }
-
-  // Now handle the date formatting
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     const [year, month, day] = dateStr.split("-");
     return `${day}-${month}-${year}`;
   }
-  return dateStr; // If it's not in the correct format, return the input as is
+  return dateStr;
 };
 
-// Function to parse user input and convert it to a valid date format (yyyy-mm-dd)
+const toJSDate = (dateInput) => {
+  if (!dateInput) return null;
+  if (dateInput instanceof Date) {
+    return isNaN(dateInput.getTime()) ? null : dateInput;
+  }
+  const str = String(dateInput);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+  const [year, month, day] = str.split("-");
+  const date = new Date(year, month - 1, day);
+  return isNaN(date.getTime()) ? null : date;
+};
+
+const toDateString = (date) => {
+  if (!date || isNaN(date.getTime())) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const parseDateInput = (inputStr) => {
   if (/^\d{2}-\d{2}-\d{4}$/.test(inputStr)) {
     const [day, month, year] = inputStr.split("-");
     const formattedDate = `${year}-${month}-${day}`;
     const date = new Date(formattedDate);
-    // Check if the date is valid
     return isNaN(date.getTime()) ? null : formattedDate;
   }
   return null;
 };
 
-const CustomDateSelector = ({ selectedDate, onChange, readOnly }) => {
-  const [value, setValue] = useState(selectedDate);
-  const [inputValue, setInputValue] = useState(formatDateDisplay(selectedDate));
+const CustomInputButton = forwardRef(({ onClick }, ref) => (
+  <button
+    ref={ref}
+    type="button"
+    onClick={onClick}
+    className="absolute bg-gradient-to-tl from-purple-700 to-pink-500 rounded-md text-white right-0 h-full p-[1px] focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+    aria-label="Open calendar"
+  >
+    <svg
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+      />
+    </svg>
+  </button>
+));
 
-  // Sync internal state when selectedDate prop changes from outside (e.g. loading a document)
+const CustomDateSelector = ({ selectedDate, onChange, readOnly }) => {
+  const [value, setValue] = useState(() => toJSDate(selectedDate));
+  const [inputValue, setInputValue] = useState(() =>
+    formatDateDisplay(selectedDate),
+  );
+
   useEffect(() => {
-    setValue(selectedDate);
+    setValue(toJSDate(selectedDate));
     setInputValue(formatDateDisplay(selectedDate));
   }, [selectedDate]);
 
-  // Handle change in the input field
   const handleInputChange = (event) => {
     setInputValue(event.target.value);
   };
 
-  // Validate and handle when the input field loses focus
   const handleInputBlur = () => {
     const parsedDate = parseDateInput(inputValue);
     if (parsedDate) {
-      setValue(parsedDate);
+      setValue(toJSDate(parsedDate));
       setInputValue(formatDateDisplay(parsedDate));
-      onChange(parsedDate); // Call the parent onChange with valid date
+      onChange(parsedDate);
     } else {
-      setInputValue(formatDateDisplay(value)); // Reset input if invalid
-      setValue(null); // Set value as null if invalid input
-      onChange(null); // Call the parent onChange with null
+      setInputValue(formatDateDisplay(value));
+      setValue(null);
+      onChange(null);
     }
   };
 
-  // Handle changes from the datepicker
-  const handleChange = (newValue) => {
-    const startDate = newValue.startDate;
-    // Convert Date objects to YYYY-MM-DD string for consistent form state
-    const dateStr = startDate instanceof Date
-      ? startDate.toISOString().split("T")[0]
-      : startDate ? String(startDate) : "";
-    setValue(dateStr);
+  const handleCalendarChange = (date) => {
+    const dateStr = toDateString(date);
+    setValue(date);
     setInputValue(formatDateDisplay(dateStr));
     onChange(dateStr);
   };
@@ -88,18 +121,12 @@ const CustomDateSelector = ({ selectedDate, onChange, readOnly }) => {
         className="w-full focus:outline-none focus:ring-0 focus:border-none"
       />
       <div className={`w-6 ${readOnly ? "hidden" : ""}`}>
-        <Datepicker
-          value={{ startDate: value, endDate: value }}
-          inputClassName="w-0"
-          toggleClassName="absolute bg-gradient-to-tl from-purple-700 to-pink-500 rounded-md text-white right-0 h-full p-[1px] text-gray-400 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
-          containerClassName=""
-          readOnly
-          onChange={handleChange}
-          showShortcuts={true}
-          useRange={false}
-          asSingle={true}
-          primaryColor={"fuchsia"}
-          placeholder=""
+        <DatePicker
+          selected={value}
+          onChange={handleCalendarChange}
+          disabled={readOnly}
+          placeholderText=""
+          customInput={<CustomInputButton />}
         />
       </div>
     </div>

@@ -11,10 +11,10 @@
   "naming_series",
   "item_name",
   "customer",
+  "customer_name",
   "item_condition",
   "packaging_type",
   "item_group",
-  "received_at",
   "column_ls0l",
   "status",
   "price",
@@ -23,6 +23,10 @@
   "quantity",
   "exclude_in_inventory_list",
   "paid",
+  "section_break_rwdh",
+  "received_at",
+  "column_break_mjmr",
+  "destination",
   "section_qa48",
   "description",
   "tab_7d5p",
@@ -90,7 +94,7 @@
    "options": "Supplier"
   },
   {
-   "default": "Received",
+   "default": "New",
    "fieldname": "status",
    "fieldtype": "Select",
    "in_filter": 1,
@@ -98,7 +102,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "\nReceived\nIn Transit\nReady For Collection\nDispatched"
+   "options": "\nNew\nReceived\nLoading\nIn Transit\nOffloaded\nReady For Collection\nDispatched"
   },
   {
    "fieldname": "price",
@@ -113,8 +117,12 @@
   {
    "fieldname": "received_at",
    "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
    "label": "Received At",
-   "options": "Branch"
+   "options": "Location"
   },
   {
    "fieldname": "section_qa48",
@@ -171,13 +179,38 @@
    "fieldtype": "Attach Image",
    "label": "Barcode",
    "no_copy": 1
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
+   "label": "Destination",
+   "options": "Location"
+  },
+  {
+   "fieldname": "section_break_rwdh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_mjmr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fetch_if_empty": 1,
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name"
   }
  ],
  "grid_page_length": 50,
  "image_field": "qr_code",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-08 10:08:53.028358",
+ "modified": "2026-08-08 14:18:57.766160",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "Crossborder Item",

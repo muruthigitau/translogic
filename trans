@@ -1,0 +1,321 @@
+// Copyright (c) 2026, David Gitau and contributors
+// For license information, please see license.txt
+
+frappe.ui.form.on("Crossborder", {
+	setup: function (frm) {
+		frm.scanBuffer = "";
+		frm.scanStatus = ""; // "scanning" | ""
+		frm.scanType = ""; // "loading" | "offloading"
+		frm.cameraScanning = false;
+	},
+
+	refresh: function (frm) {
+		if (frm.is_new()) return;
+
+		frm.clear_custom_buttons();
+		frm.refresh_fields();
+
+		// Load route state from server: current route, next route, allowed actions
+		frm.call("get_route_state").then((r) => {
+			const state = r.message || {};
+			frm.routeState = state;
+
+			frm.set_value("status", state.status || frm.doc.status || "New", true);
+			frm.set_value("current_action", state.current_action || "", true);
+
+			// Show a human-readable "ongoing action" indicator
+			frm.dashboard.clear_headline();
+			if (state.current_route) {
+				frm.dashboard.set_headline(
+					__("<span class='badge badge-info'>In Progress: {0} at {1}</span>",
+						[state.current_route.type, state.current_route.location])
+				);
+			} else if (state.next_route) {
+				frm.dashboard.set_headline(
+					__("<span class='badge badge-secondary'>Next: {0} at {1}</span>",
+						[state.next_route.type, state.next_route.location])
+				);
+			}
+
+			this._render_route_actions(frm, state);
+			this._render_scan_controls(frm, state);
+			this._render_camera_control(frm, state);
+		});
+
+		// Always show the standard list of actions
+		this._render_default_buttons(frm);
+	},
+
+	// ---------------------------------------------------------------
+	// Route actions
+	// ---------------------------------------------------------------
+	_render_route_actions(frm, state) {
+		if (!state || !state.actions || !state.actions.length) return;
+
+		state.actions.forEach((action) => {
+			const isEnd = action.action === "end";
+			frm.add_custom_button(
+				__(action.label),
+				() => {
+					if (isEnd) {
+						frm.call("end_route_action", { route_rowname: action.route })
+							.then(() => {
+								frappe.show_alert(__("Route completed successfully"));
+								frm.reload_doc();
+							})
+							.catch((e) => frappe.msgprint(e.message));
+					} else {
+						frm.call("start_route_action", { route_rowname: action.route })
+							.then(() => {
+								frappe.show_alert(__("Route started"));
+								frm.reload_doc();
+							})
+							.catch((e) => frappe.msgprint(e.message));
+					}
+				},
+				__("Routes")
+			);
+		});
+	},
+
+	_render_default_buttons(frm) {
+		// Open route-stops list / go to items
+		frm.add_custom_button(__("Items"), () => {
+			frappe.set_route("Form", "Crossborder Item", {});
+		}, __("View"));
+
+		frm.add_custom_button(__("Load/Offload with Scanner"), () => {
+			frm.events.start_scanner(frm);
+		}, __("Tools"));
+
+		frm.add_custom_button(__("Load/Offload with Camera"), () => {
+			frm.events.start_camera(frm);
+		}, __("Tools"));
+	},
+
+	// ---------------------------------------------------------------
+	// Scanner (keyboard / USB input)
+	// ---------------------------------------------------------------
+	_render_scan_controls(frm, state) {
+		const canScan = state && state.can_scan;
+		frm.toggle_display("scan_area", canScan);
+
+		if (!canScan) {
+			this.stop_scanner(frm);
+			return;
+		}
+
+		// Auto-start the scanner when a route is In Progress
+		if (!frm.scanStatus) {
+			this.start_scanner(frm);
+		}
+	},
+
+	start_scanner(frm) {
+		if (frm.scanStatus === "scanning") return;
+		frm.scanStatus = "scanning";
+		frm.scanType = frm.doc.current_route ? "scan" : "";
+
+		// The actual keyboard capture is handled in the global keydown listener
+		frappe.show_alert(__("Scanner enabled. Scan barcode or QR code now…"));
+	},
+
+	stop_scanner(frm) {
+		frm.scanStatus = "";
+	},
+
+	// Called when a single scan code has been fully entered (Enter pressed)
+	handle_scanned_code(frm, code) {
+		if (!code || !frm.scanStatus) return;
+		const trimmed = code.trim();
+		if (!trimmed) return;
+
+		frappe.call({
+			method: "scan_item",
+			doc: frm.doc,
+			args: { code: trimmed },
+			callback: (r) => {
+				if (r.message) {
+					frappe.show_alert(__("Item scanned: {0}", [trimmed]));
+					// Keep scanning; optionally refresh status counts
+					setTimeout(() => frm.reload_doc(), 600);
+				}
+			},
+			error: (e) => {
+				frappe.msgprint(__("Scan error: {0}", [e.message]));
+			}
+		});
+	},
+
+	// ---------------------------------------------------------------
+	// Camera scanning via html5-qrcode (if available)
+	// ---------------------------------------------------------------
+	_render_camera_control(frm, state) {
+		const canScan = state && state.can_scan;
+		if (!canScan) {
+			this.stop_camera(frm);
+		}
+	},
+
+	start_camera(frm) {
+		if (frm.cameraScanning) return;
+
+		// Ensure the html5-qrcode library is loaded
+		frappe.require("/assets/translogic/transhub/assets/index-DD-_ztjB.css").then(() => {
+			try {
+				if (typeof Html5Qrcode === "undefined") {
+					// Fallback if not globally loaded - dynamically load from CDN or app bundle
+					if (window.Html5Qrcode) {
+						this._init_camera_scan(frm, window.Html5Qrcode);
+					} else {
+						frappe.msgprint(__("Camera scanning library not available."));
+					}
+				} else {
+					this._init_camera_scan(frm, Html5Qrcode);
+				}
+			} catch (e) {
+				frappe.msgprint(__("Failed to start camera: {0}", [e.message]));
+			}
+		});
+	},
+
+	_init_camera_scan(frm, Html5QrcodeClass) {
+		// Create / reuse a scan canvas
+		let scanDiv = frm.fields_dict.scan_area ? frm.fields_dict.scan_area.$wrapper.find(".camera-scan") : null;
+		if (!scanDiv || scanDiv.length === 0) {
+			if (!frm.fields_dict.scan_area) {
+				frappe.msgprint(__("No scan area on this form."));
+				return;
+			}
+			scanDiv = $(
+				'<div class="camera-scan" style="width:100%;max-width:420px;margin-top:8px;">' +
+				'<video id="camera-video" style="width:100%;border-radius:6px;"></video>' +
+				'<p class="text-muted small" style="margin-top:4px;">' +
+				__("Point the camera at the barcode / QR code. It will be read automatically.") +
+				'</p>' +
+				'<button class="btn btn-sm btn-secondary" id="stop-camera">' +
+				__("Stop Camera") +
+				"</button></div>"
+			);
+			frm.fields_dict.scan_area.$wrapper.append(scanDiv);
+		}
+
+		const scanner = new Html5QrcodeClass("camera-video", false);
+
+		scanner.start(
+			{ facingMode: "environment" },
+			{
+				fps: 10,
+				qrbox: { width: 240, height: 240 },
+			},
+			(decodedText) => {
+				// Success: pass the decoded text as a scanned code
+				frm.events.handle_scanned_code(frm, decodedText);
+				scanner.stop().then(() => {
+					frm.cameraScanning = false;
+					scanDiv.hide();
+				});
+			},
+			() => {} // error handler - ignore
+		).then(() => {
+			frm.cameraScanning = true;
+		}).catch((err) => {
+			frappe.msgprint(__("Camera error: {0}", [err]));
+			scanDiv.hide();
+		});
+	},
+
+	stop_camera(frm) {
+		if (frm.cameraScanning) {
+			try {
+				// Attempt to stop any active scan
+				if (frm.cameraScanner && frm.cameraScanner.stop) {
+					frm.cameraScanner.stop();
+				}
+			} catch (e) {}
+			frm.cameraScanning = false;
+		}
+		$(".camera-scan").remove();
+	},
+
+	// ---------------------------------------------------------------
+	// Child table events
+	// ---------------------------------------------------------------
+	route_stops_add: function (frm, cdt, cdn) {
+		const row = frappe.model.get_doc(cdt, cdn);
+		row.status = "Pending";
+		frm.refresh_field("route_stops");
+	},
+
+	route_stops_remove: function (frm) {
+		frm.trigger("refresh");
+	},
+
+	// Keep status updated when route stops change manually
+	route_stops_status: function (frm, cdt, cdn) {
+		frm.trigger("refresh");
+	},
+
+	route_stops_type: function (frm, cdt, cdn) {
+		const row = frappe.model.get_doc(cdt, cdn);
+		if (!row.status) row.status = "Pending";
+		frm.refresh_field("route_stops");
+	},
+});
+
+// ---------------------------------------------------------------
+// Global keyboard listener for barcode scanning
+// Only active when the user is on a Crossborder form with an
+// In-Progress route (scan enabled).
+// ---------------------------------------------------------------
+frappe.ui.form.on("Crossborder", "refresh", function (frm) {
+	if (frm.is_new()) return;
+
+	// Attach keydown listener once per form model
+	if (frm.__scanListenerAttached) return;
+	frm.__scanListenerAttached = true;
+
+	$(document).on("keydown.crossborder_scan", function (e) {
+		if (frm.is_new()) return;
+
+		// User is actively typing in an input inside the form -> do not intercept
+		const target = e.target;
+		if (
+			target &&
+			(target.tagName === "INPUT" ||
+			target.tagName === "TEXTAREA" ||
+			target.tagName === "SELECT" ||
+			target.isContentEditable)
+		) {
+			if (frm.scanBuffer) {
+				// A scanner is feeding keystrokes even while an input is focused.
+				// We append, but only for printable characters + Enter.
+				if (e.key.length === 1) {
+					frm.scanBuffer += e.key;
+				}
+				if (e.key === "Enter") {
+					const code = frm.scanBuffer;
+					frm.scanBuffer = "";
+					frm.events.handle_scanned_code(frm, code);
+				}
+			}
+			return;
+		}
+
+		// Only capture when scanner is enabled
+		if (!frm.scanStatus || frm.scanStatus !== "scanning") return;
+
+		if (e.key.length === 1) {
+			frm.scanBuffer += e.key;
+		}
+
+		if (e.key === "Enter") {
+			const code = frm.scanBuffer;
+			frm.scanBuffer = "";
+			frm.events.handle_scanned_code(frm, code);
+		}
+
+		// Prevent default for Enter so we don't submit anything unwanted
+		if (e.key === "Enter") e.preventDefault();
+	});
+});

@@ -6,6 +6,9 @@ from frappe.model.document import Document
 
 
 class CrossborderItem(Document):
+	def after_insert(self):
+		self.send_arrival_whatsapp_notification()
+
 	def before_save(self):
 		self.generate_qr_code()
 		self.generate_barcode()
@@ -17,6 +20,57 @@ class CrossborderItem(Document):
 	def on_update_after_submit(self):
 		self.generate_qr_code()
 		self.generate_barcode()
+
+	def send_arrival_whatsapp_notification(self):
+		receiver_no = (
+			getattr(self, "mobile_no", None)
+			or getattr(self, "phone", None)
+			or getattr(self, "contact_no", None)
+		)
+		if not receiver_no and self.customer:
+			receiver_no = frappe.db.get_value("Customer", self.customer, "mobile_no") or frappe.db.get_value(
+				"Customer", self.customer, "phone"
+			)
+
+		if not receiver_no:
+			return
+
+		whatsapp_account = frappe.db.get_single_value("TransLogic Settings", "notification_whatsapp_account")
+		if not whatsapp_account:
+			whatsapp_account = frappe.db.get_value("WhatsApp Account", {"is_default": 1}, "name") or "Test"
+
+		customer_name = getattr(self, "customer_name", None) or self.customer or "Customer"
+		location = getattr(self, "received_at", None) or getattr(self, "destination", None) or "Warehouse"
+		qty = getattr(self, "qty", None) or getattr(self, "quantity", None) or 1
+
+		template_name = (
+			frappe.db.get_single_value("TransLogic Settings", "goods_received_whatsapp_template") or ""
+		)
+
+		tracking_url = frappe.db.get_single_value("TransLogic Settings", "tracking_url") or ""
+
+		message_payload = {
+			"template_name": template_name,
+			"body_values": [customer_name, self.name, str(qty), location, tracking_url],
+			"header": {},
+			"buttons": [],
+		}
+
+		frappe.get_doc(
+			{
+				"doctype": "WhatsApp Message",
+				"whatsapp_account": whatsapp_account,
+				"to": receiver_no,
+				"receiver_number": receiver_no,
+				"template": template_name,
+				"template_name": template_name,
+				"message_type": "Template",
+				"type": "Outgoing",
+				"message": frappe.as_json(message_payload),
+				"reference_doctype": "Crossborder Item",
+				"reference_name": self.name,
+			}
+		).insert(ignore_permissions=True)
 
 	def _save_attached_image(self, fieldname, content, file_name, error_title, error_message):
 		"""Save generated image content as an attached File and update the field."""
@@ -88,7 +142,10 @@ class CrossborderItem(Document):
 			file_name = f"{self.name}-qr.png".replace("/", "-").replace(" ", "_")
 
 			self._save_attached_image(
-				"qr_code", buffer.getvalue(), file_name, "QR Generation",
+				"qr_code",
+				buffer.getvalue(),
+				file_name,
+				"QR Generation",
 				f"Failed to generate QR code for {self.name}: {{e}}",
 			)
 
@@ -128,7 +185,10 @@ class CrossborderItem(Document):
 			file_name = f"{self.name}-barcode.png".replace("/", "-").replace(" ", "_")
 
 			self._save_attached_image(
-				"barcode", buffer.getvalue(), file_name, "Barcode Generation",
+				"barcode",
+				buffer.getvalue(),
+				file_name,
+				"Barcode Generation",
 				f"Failed to generate barcode for {self.name}: {{e}}",
 			)
 

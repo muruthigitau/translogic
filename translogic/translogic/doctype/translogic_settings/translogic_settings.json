@@ -7,7 +7,12 @@
  "engine": "InnoDB",
  "field_order": [
   "website",
-  "tracking_url"
+  "tracking_url",
+  "goods_received_whatsapp_template",
+  "goods_in_transit_whatsapp_template",
+  "goods_arrived_whatsapp_template",
+  "goods_collected_whatsapp_template",
+  "notification_whatsapp_account"
  ],
  "fields": [
   {
@@ -21,13 +26,43 @@
    "fieldtype": "Data",
    "label": "Tracking Url",
    "options": "URL"
+  },
+  {
+   "fieldname": "goods_received_whatsapp_template",
+   "fieldtype": "Link",
+   "label": "Goods Received WhatsApp Template",
+   "options": "WhatsApp Templates"
+  },
+  {
+   "fieldname": "goods_in_transit_whatsapp_template",
+   "fieldtype": "Link",
+   "label": "Goods In Transit WhatsApp Template",
+   "options": "WhatsApp Templates"
+  },
+  {
+   "fieldname": "goods_arrived_whatsapp_template",
+   "fieldtype": "Link",
+   "label": "Goods Arrived WhatsApp Template",
+   "options": "WhatsApp Templates"
+  },
+  {
+   "fieldname": "goods_collected_whatsapp_template",
+   "fieldtype": "Link",
+   "label": "Goods Collected WhatsApp Template",
+   "options": "WhatsApp Templates"
+  },
+  {
+   "fieldname": "notification_whatsapp_account",
+   "fieldtype": "Link",
+   "label": "Notification WhatsApp Account",
+   "options": "WhatsApp Account"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-08-08 09:57:18.785347",
+ "modified": "2026-08-08 13:46:22.393492",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "TransLogic Settings",
