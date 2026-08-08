@@ -1,0 +1,199 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-05-10 00:00:00",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "status",
+    "vehicle",
+    "loading_point",
+    "column_break_1",
+    "destination",
+    "driver",
+    "section_break_1",
+    "loaded_at",
+    "consolidated_invoice",
+    "column_break_2",
+    "offloaded_at",
+    "items_tab",
+    "items_section",
+    "items",
+    "amended_from"
+  ],
+  "fields": [
+    {
+      "default": "CB-.YYYY.-",
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "hidden": 1,
+      "label": "Series",
+      "options": "CB-.YYYY.-",
+      "reqd": 1
+    },
+    {
+      "default": "New",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "\nNew\nLoading\nIn Transit\nOffloading\nOffloaded"
+    },
+    {
+      "fieldname": "vehicle",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Vehicle",
+      "options": "Vehicle"
+    },
+    {
+      "fieldname": "loading_point",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Loading Point",
+      "options": "\nKenya\nSouth Africa\nAngola\nBotswana\nComoros\nDemocratic Republic of the Congo\nEswatini (Swaziland)\nLesotho\nMadagascar\nMalawi\nMauritius\nMozambique\nNamibia\nSeychelles\nTanzania\nZambia\nZimbabwe"
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "destination",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Destination",
+      "options": "\nNairobi\nJohannesburg"
+    },
+    {
+      "fieldname": "driver",
+      "fieldtype": "Link",
+      "label": "Driver",
+      "options": "Driver"
+    },
+    {
+      "fieldname": "section_break_1",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "loaded_at",
+      "fieldtype": "Date",
+      "label": "Loaded At"
+    },
+    {
+      "fieldname": "column_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "offloaded_at",
+      "fieldtype": "Date",
+      "label": "Offloaded At"
+    },
+    {
+      "fieldname": "consolidated_invoice",
+      "fieldtype": "Data",
+      "label": "Consolidated Invoice"
+    },
+    {
+      "fieldname": "items_section",
+      "fieldtype": "Section Break",
+      "label": "Items"
+    },
+    {
+      "fieldname": "items",
+      "fieldtype": "Table MultiSelect",
+      "label": "Items",
+      "options": "Crossborder Item Detail"
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "Crossborder",
+      "print_hide": 1,
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "items_tab",
+      "fieldtype": "Tab Break",
+      "label": "Items"
+    }
+  ],
+  "is_submittable": 1,
+  "links": [],
+  "modified": "2026-07-25 09:07:36.007120",
+  "modified_by": "Administrator",
+  "module": "TransLogic",
+  "name": "Crossborder",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "submit": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Logistics Manager",
+      "share": 1,
+      "submit": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Logistics User",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "show_name_in_global_search": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [
+    {
+      "color": "Gray",
+      "title": "New"
+    },
+    {
+      "color": "Orange",
+      "title": "Loading"
+    },
+    {
+      "color": "Blue",
+      "title": "In Transit"
+    },
+    {
+      "color": "Purple",
+      "title": "Offloading"
+    },
+    {
+      "color": "Green",
+      "title": "Offloaded"
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+import LogoutModal from "@/components/common/LogoutModal";
+import SidebarList from "@/components/common/sidebar/List";
+import { useNavbar } from "@/contexts/NavbarContext";
+import { useSidebar } from "@/contexts/SidebarContext";
+import { useUser } from "@/contexts/UserContext";
+import { fetchData } from "@/utils/Api";
+import {
+  faAngleDoubleRight,
+  faCartShopping,
+  faDashboard,
+  faFileInvoice,
+  faMoneyBillTransfer,
+  faPerson,
+  faQuoteLeft,
+  faSailboat,
+  faSignInAlt,
+  faTruckLoading,
+  faTruckPickup,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import Search from "./Search";
+import UserMenu from "./UserMenu";
+
+const Sidebar = () => {
+  const { logout, currentUser } = useUser();
+  const { sidebarWidth, setSidebarWidth, sidebarHidden } = useSidebar();
+  const { dashboardText, pageInfo } = useNavbar();
+  const sidebarRef = useRef(null);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [sidebarLinks, setSidebarLinks] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (sidebarHidden) {
+        setIsCollapsed(true);
+      } else {
+        setIsCollapsed(window.innerWidth < 1150);
+      }
+    };
+
+    handleResize();
+
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [location, sidebarHidden]);
+
+  useEffect(() => {
+    if (sidebarRef.current) {
+      setSidebarWidth(sidebarRef.current.offsetWidth);
+    }
+  }, [isCollapsed, sidebarHidden, sidebarLinks]);
+
+  useEffect(() => {
+    const fetchLinks = async () => {
+      const response = await fetchData({}, `core/sidebar_link`);
+      if (response?.data) {
+        const dataList = Array.isArray(response.data)
+          ? response.data
+          : response.data?.data || [];
+        setSidebarLinks(dataList);
+      }
+    };
+    fetchLinks();
+  }, []);
+
+  const toggleSidebar = () => {
+    setIsCollapsed(!isCollapsed);
+  };
+
+  const createPath = (path) => {
+    if (!path) return "/";
+    const cleanPath = path.replace(/^\/+/, "");
+    return cleanPath ? `/${cleanPath}` : "/";
+  };
+
+  return (
+    <>
+      <aside
+        className={`${
+          !sidebarHidden ? "block" : "hidden"
+        } pt-2 md:pt-0 md:mt-0 relative z-10 flex flex-col h-full overflow-visible group`}
+        ref={sidebarRef}
+        style={{ width: isCollapsed ? "76px" : "260px" }}
+      >
+        <div className="h-full ease-nav-brand flex flex-col border-0 p-1 antialiased left-0 bg-white w-full border-r border-slate-100 shadow-[6px_0_24px_-16px_rgba(15,23,42,0.15)] relative overflow-visible">
+          <button
+            onClick={toggleSidebar}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="absolute -right-3 top-1/2 -translate-y-1/2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tl from-fuchsia-600 via-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/30 ring-2 ring-white opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
+          >
+            <FontAwesomeIcon
+              icon={faAngleDoubleRight}
+              className={`text-[10px] transition-transform duration-300 ${
+                isCollapsed ? "" : "rotate-180"
+              }`}
+            />
+          </button>
+
+          <div className="flex flex-col items-center p-2 gap-y-3 shrink-0 w-full">
+            <Link to="/" className="flex items-center justify-center w-full">
+              <img
+                src="/assets/translogic/transhub/img/logos/logo.png"
+                alt="Blox ERP Logo"
+                className={`h-10 w-auto p-1 cursor-pointer transition-all ${
+                  isCollapsed ? "max-w-[40px]" : ""
+                }`}
+              />
+            </Link>
+          </div>
+
+          {!isCollapsed && (pageInfo?.text || pageInfo?.link) && (
+            <div className="w-full px-4 pb-2">
+              <Link to={createPath(pageInfo?.link)}>
+                <span className="font-bold text-lg text-slate-800 tracking-tight transition-all duration-200 ease-nav-brand">
+                  {pageInfo?.text || "Home"}
+                </span>
+              </Link>
+            </div>
+          )}
+
+          <hr className="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-purple-200/70 to-transparent shrink-0 w-full" />
+
+          <div className="flex flex-col flex-grow overflow-hidden pr-2 w-full">
+            <div className="overflow-y-auto overflow-x-hidden flex-grow scrollbar scrollbar-thin scrollbar-thumb-purple-100 scrollbar-track-transparent mb-4 w-full overflow-visible">
+              <div className="flex flex-col w-full items-center overflow-visible">
+                <div className="px-2 my-2 w-full">
+                  <Search isCollapsed={isCollapsed} />
+                </div>
+
+                <ul className="flex flex-col w-full items-center">
+                  <SidebarList
+                    icon={faDashboard}
+                    text={isCollapsed ? "" : "Home"}
+                    link="/"
+                    active={
+                      dashboardText === "Home" ||
+                      dashboardText === "Dashboard" ||
+                      dashboardText === ""
+                    }
+                  />
+                </ul>
+
+                {!isCollapsed && (
+                  <div className="w-full px-4 mt-4 mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-purple-300">
+                      Operations
+                    </span>
+                  </div>
+                )}
+                <hr className="h-px my-2 bg-transparent bg-gradient-to-r from-transparent via-slate-200 to-transparent w-full" />
+
+                <ul className="flex flex-col w-full items-center overflow-visible">
+                  <SidebarList
+                    icon={faCartShopping}
+                    text={isCollapsed ? "" : "Crossborder Item"}
+                    link="/app/Crossborder Item"
+                    permission="view_item"
+                    active={dashboardText === "Crossborder Item"}
+                  />
+                  <SidebarList
+                    icon={faTruckLoading}
+                    text={isCollapsed ? "" : "Crossborder"}
+                    link="/app/Crossborder"
+                    permission="view_crossborder"
+                    active={dashboardText === "Crossborder"}
+                  />
+                  <SidebarList
+                    icon={faPerson}
+                    text={isCollapsed ? "" : "Customer"}
+                    link="/app/Customer"
+                    permission="view_customer"
+                    active={dashboardText === "Customer"}
+                  />
+                  <SidebarList
+                    icon={faSailboat}
+                    text={isCollapsed ? "" : "Supplier"}
+                    link="/app/Supplier"
+                    permission="view_supplier"
+                    active={dashboardText === "Supplier"}
+                  />
+                  <SidebarList
+                    icon={faFileInvoice}
+                    text={isCollapsed ? "" : "Sales Invoice"}
+                    link="/app/Sales Invoice"
+                    permission="view_invoice"
+                    active={dashboardText === "Sales Invoice"}
+                  />
+                  <SidebarList
+                    icon={faFileInvoice}
+                    text={isCollapsed ? "" : "Sales Order"}
+                    link="/app/Sales Order"
+                    permission="view_invoice"
+                    active={dashboardText === "Sales Order"}
+                  />
+                  <SidebarList
+                    icon={faQuoteLeft}
+                    text={isCollapsed ? "" : "Quotation"}
+                    link="/app/Quotation"
+                    permission="view_invoice"
+                    active={dashboardText === "Quotation"}
+                  />
+                  <SidebarList
+                    icon={faMoneyBillTransfer}
+                    text={isCollapsed ? "" : "Payment Entry"}
+                    link="/app/Payment Entry"
+                    permission="view_payment"
+                    active={dashboardText === "Payment Entry"}
+                  />
+                  <SidebarList
+                    icon={faTruckPickup}
+                    text={isCollapsed ? "" : "Delivery Note"}
+                    link="/app/Delivery Note"
+                    permission="view_dispatch"
+                    active={dashboardText === "Delivery Note"}
+                  />
+
+                  {sidebarLinks.map((link) => (
+                    <SidebarList
+                      key={link?.id}
+                      icon={link?.icon}
+                      text={isCollapsed ? "" : link?.label}
+                      link={createPath(link?.url)}
+                    />
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-auto shrink-0 pb-4 w-full px-2 overflow-visible">
+              {currentUser ? (
+                <UserMenu
+                  isCollapsed={isCollapsed}
+                  onLogoutClick={() => setIsModalOpen(true)}
+                />
+              ) : (
+                <ul className="w-full">
+                  <SidebarList
+                    icon={faSignInAlt}
+                    text={isCollapsed ? "" : "Login"}
+                    link="/login"
+                  />
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <LogoutModal
+        isOpen={isModalOpen}
+        onRequestClose={() => setIsModalOpen(false)}
+        onConfirm={logout}
+      />
+    </>
+  );
+};
+
+export default Sidebar;

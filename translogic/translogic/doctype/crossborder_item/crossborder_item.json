@@ -1,0 +1,193 @@
+{
+  "actions": [],
+  "allow_import": 1,
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-01-22 15:27:33.011189",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "section_break_0xca",
+    "naming_series",
+    "item_name",
+    "customer",
+    "item_condition",
+    "packaging_type",
+    "item_group",
+    "received_at",
+    "column_ls0l",
+    "status",
+    "price",
+    "supplier",
+    "weight",
+    "quantity",
+    "exclude_in_inventory_list",
+    "paid",
+    "section_qa48",
+    "description",
+    "tab_7d5p"
+  ],
+  "fields": [
+    {
+      "fieldname": "section_break_0xca",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "item_group",
+      "fieldtype": "Link",
+      "in_filter": 1,
+      "in_standard_filter": 1,
+      "label": "Item Group",
+      "options": "Item Group"
+    },
+    {
+      "fieldname": "item_name",
+      "fieldtype": "Data",
+      "in_filter": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Name",
+      "reqd": 1
+    },
+    {
+      "fieldname": "weight",
+      "fieldtype": "Data",
+      "in_filter": 1,
+      "in_global_search": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Weight"
+    },
+    {
+      "fieldname": "packaging_type",
+      "fieldtype": "Data",
+      "in_filter": 1,
+      "in_global_search": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Packaging Type"
+    },
+    {
+      "fieldname": "column_ls0l",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_filter": 1,
+      "in_global_search": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Customer",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "supplier",
+      "fieldtype": "Link",
+      "label": "Supplier",
+      "options": "Supplier"
+    },
+    {
+      "default": "Received",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_filter": 1,
+      "in_global_search": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "\nReceived\nIn Transit\nReady For Collection\nDispatched"
+    },
+    {
+      "fieldname": "price",
+      "fieldtype": "Currency",
+      "label": "Price"
+    },
+    {
+      "fieldname": "quantity",
+      "fieldtype": "Float",
+      "label": "Quantity"
+    },
+    {
+      "fieldname": "received_at",
+      "fieldtype": "Link",
+      "label": "Received At",
+      "options": "Branch"
+    },
+    {
+      "fieldname": "section_qa48",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "description",
+      "fieldtype": "Small Text",
+      "label": "Description"
+    },
+    {
+      "default": "0",
+      "fieldname": "exclude_in_inventory_list",
+      "fieldtype": "Check",
+      "label": "Exclude in inventory list"
+    },
+    {
+      "fieldname": "tab_7d5p",
+      "fieldtype": "Tab Break",
+      "label": "Others"
+    },
+    {
+      "default": "Used",
+      "fieldname": "item_condition",
+      "fieldtype": "Select",
+      "in_filter": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Item Condition",
+      "options": "\nNew\nUsed\nMixed",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "paid",
+      "fieldtype": "Check",
+      "label": "Paid"
+    },
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "hidden": 1,
+      "label": "Naming Series",
+      "options": "ML.#####"
+    }
+  ],
+  "grid_page_length": 50,
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-07-05 15:58:06.921280",
+  "modified_by": "muruthigitau@gmail.com",
+  "module": "TransLogic",
+  "name": "Crossborder Item",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "rows_threshold_for_grid_search": 20,
+  "show_name_in_global_search": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "item_name",
+  "track_changes": 1
+}

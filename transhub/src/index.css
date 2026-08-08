@@ -1,0 +1,122 @@
+@import url("https://fonts.googleapis.com/css2?family=Young+Serif&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.react-datepicker-wrapper {
+	width: 100% !important; /* Full width */
+}
+:root {
+	--toastify-toast-width: fit-content !important;
+}
+/* Width */
+::-webkit-scrollbar {
+	width: 5px; /* Slightly thinner scrollbar */
+	height: 5px; /* Slightly thinner horizontal scrollbar */
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+	background: #f3f4f6; /* Light gray, close to Tailwind slate-100 */
+	border-radius: 4px; /* Rounded edges for smooth appearance */
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+	background: #d1d5db; /* Soft gray, close to Tailwind slate-300 */
+	border-radius: 4px; /* Rounded corners */
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+	background: #9ca3af; /* Slightly darker gray, close to Tailwind slate-400 */
+}
+/* Style the control container */
+.custom-select__control {
+	padding: 0.1rem 0.2rem !important;
+	min-height: fit-content !important;
+	font-size: 12px !important; /* Added font size */
+	text-align: left !important; /* Align text to the left */
+	width: 100% !important;
+}
+.custom-select__value-container {
+	padding: 0 0.05rem !important; /* py-1 equivalent with precision */
+	min-height: fit-content !important;
+	background-color: #ffffff !important;
+	box-shadow: none !important;
+	width: 100% !important;
+}
+.custom-select__input-container {
+	padding: 0 !important; /* Remove padding for input container */
+	min-height: fit-content !important;
+}
+
+.custom-select__control:hover {
+	border-color: #686c74 !important; /* Hover border */
+}
+
+.custom-select__control--is-focused {
+	border-color: #4a5568 !important; /* Focus border */
+	box-shadow: 0 0 0 1px #4a5568 !important;
+}
+
+/* Style the menu dropdown */
+.custom-select__menu {
+	background-color: #ffffff !important;
+	z-index: 9999 !important;
+}
+
+.custom-select__option {
+	padding: 0.5rem !important; /* Adjust padding for options */
+	background-color: #ffffff !important;
+	color: #4a5568 !important;
+	text-align: left !important; /* Align text to the left */
+	font-size: 12px !important; /* Added font size */
+}
+
+.custom-select__option:hover {
+	background-color: #e2e8f0 !important; /* Hover background */
+	color: #1a202c !important; /* Hover text */
+}
+
+.custom-select__option--is-focused {
+	background-color: #e2e8f0 !important; /* Focused background */
+	color: #1a202c !important; /* Focused text */
+}
+
+/* Style the input/search box */
+.custom-select__input {
+	padding: 0.005rem !important; /* Adjust padding for input */
+	color: #4a5568 !important;
+}
+
+/* Style the indicators (e.g., dropdown arrow) */
+.custom-select__indicators {
+	padding: 0.005rem !important; /* Adjust padding for indicators */
+}
+
+.custom-select__dropdown-indicator {
+	color: #4a5568 !important;
+	padding: 0.005rem 0 !important;
+}
+
+.custom-select__dropdown-indicator:hover {
+	color: #2d3748 !important; /* Hover effect for dropdown indicator */
+	padding: 0.005rem 0 !important;
+}
+
+/* Style the placeholder */
+.custom-select__placeholder {
+	color: #a0aec0 !important; /* Neutral placeholder color */
+}
+
+/* Style the single value */
+.custom-select__single-value {
+	color: #4a5568 !important; /* Text color for selected value */
+}

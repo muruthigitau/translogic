@@ -1,0 +1,413 @@
+{
+  "actions": [],
+  "allow_auto_repeat": 1,
+  "allow_bulk_edit": 1,
+  "allow_events_in_timeline": 1,
+  "allow_import": 1,
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-07-25 10:33:27.205702",
+  "doctype": "DocType",
+  "document_type": "Setup",
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "supplier_name",
+    "supplier_type",
+    "supplier_group",
+    "alias",
+    "country_of_origin",
+    "column_break0",
+    "image",
+    "default_currency",
+    "default_price_list",
+    "payment_terms",
+    "contact_and_address_tab",
+    "address_contacts",
+    "address_html",
+    "column_break1",
+    "contact_html",
+    "primary_address_and_contact_detail_section",
+    "supplier_primary_address",
+    "primary_address",
+    "column_break_mglr",
+    "supplier_primary_contact",
+    "mobile_no",
+    "email_id",
+    "tax_tab",
+    "taxation_section",
+    "tax_id",
+    "tax_category",
+    "column_break_27",
+    "tax_withholding_category",
+    "tax_withholding_group",
+    "settings_tab",
+    "invoice_settings_section",
+    "disabled",
+    "is_frozen",
+    "block_supplier_section",
+    "on_hold",
+    "hold_type",
+    "release_date",
+    "more_info_tab",
+    "column_break2",
+    "website",
+    "language",
+    "column_break_30",
+    "supplier_details",
+    "dashboard_tab"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "no_copy": 1,
+      "options": "CS-.YYYY.-",
+      "set_only_once": 1
+    },
+    {
+      "bold": 1,
+      "fieldname": "supplier_name",
+      "fieldtype": "Data",
+      "in_global_search": 1,
+      "label": "Supplier Name",
+      "no_copy": 1,
+      "reqd": 1
+    },
+    {
+      "default": "Individual",
+      "fieldname": "supplier_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Supplier Type",
+      "options": "Company\nIndividual\nPartnership",
+      "reqd": 1
+    },
+    {
+      "fieldname": "supplier_group",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Supplier Group",
+      "link_filters": "[[\"Supplier Group\",\"is_group\",\"=\",0]]",
+      "options": "Supplier Group"
+    },
+    {
+      "fieldname": "alias",
+      "fieldtype": "Data",
+      "in_global_search": 1,
+      "label": "Alias",
+      "no_copy": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "country_of_origin",
+      "fieldtype": "Link",
+      "label": "Country of Origin",
+      "options": "Country"
+    },
+    {
+      "fieldname": "column_break0",
+      "fieldtype": "Column Break",
+      "width": "50%"
+    },
+    {
+      "fieldname": "image",
+      "fieldtype": "Attach Image",
+      "hidden": 1,
+      "label": "Image",
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "default_currency",
+      "fieldtype": "Link",
+      "ignore_user_permissions": 1,
+      "in_list_view": 1,
+      "label": "Billing Currency",
+      "no_copy": 1,
+      "options": "Currency"
+    },
+    {
+      "fieldname": "default_price_list",
+      "fieldtype": "Link",
+      "ignore_user_permissions": 1,
+      "label": "Price List",
+      "options": "Price List"
+    },
+    {
+      "fieldname": "payment_terms",
+      "fieldtype": "Link",
+      "label": "Payment Terms Template",
+      "options": "Payment Terms Template"
+    },
+    {
+      "depends_on": "eval:!doc.__islocal",
+      "fieldname": "address_contacts",
+      "fieldtype": "Section Break",
+      "label": "Address and Contacts"
+    },
+    {
+      "fieldname": "address_html",
+      "fieldtype": "HTML",
+      "label": "Address HTML",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break1",
+      "fieldtype": "Column Break",
+      "width": "50%"
+    },
+    {
+      "fieldname": "contact_html",
+      "fieldtype": "HTML",
+      "label": "Contact HTML",
+      "read_only": 1
+    },
+    {
+      "fieldname": "primary_address_and_contact_detail_section",
+      "fieldtype": "Section Break",
+      "label": "Primary Address and Contact"
+    },
+    {
+      "description": "Reselect, if the chosen address is edited after save",
+      "fieldname": "supplier_primary_address",
+      "fieldtype": "Link",
+      "label": "Primary Address",
+      "no_copy": 1,
+      "options": "Address"
+    },
+    {
+      "fieldname": "primary_address",
+      "fieldtype": "Text Editor",
+      "label": "Primary Address Preview",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_mglr",
+      "fieldtype": "Column Break"
+    },
+    {
+      "description": "Reselect, if the chosen contact is edited after save",
+      "fieldname": "supplier_primary_contact",
+      "fieldtype": "Link",
+      "label": "Primary Contact",
+      "no_copy": 1,
+      "options": "Contact"
+    },
+    {
+      "fetch_from": "supplier_primary_contact.mobile_no",
+      "fieldname": "mobile_no",
+      "fieldtype": "Read Only",
+      "label": "Mobile No",
+      "no_copy": 1
+    },
+    {
+      "fetch_from": "supplier_primary_contact.email_id",
+      "fieldname": "email_id",
+      "fieldtype": "Read Only",
+      "label": "Email ID",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "tax_tab",
+      "fieldtype": "Tab Break",
+      "label": "Tax"
+    },
+    {
+      "fieldname": "taxation_section",
+      "fieldtype": "Section Break",
+      "label": "Tax Identification"
+    },
+    {
+      "description": "Supplier's tax identification number (e.g. PAN, VAT, GST)",
+      "fieldname": "tax_id",
+      "fieldtype": "Data",
+      "label": "Tax ID"
+    },
+    {
+      "description": "Determines which tax rules apply to this supplier",
+      "fieldname": "tax_category",
+      "fieldtype": "Link",
+      "label": "Tax Category",
+      "options": "Tax Category"
+    },
+    {
+      "fieldname": "column_break_27",
+      "fieldtype": "Column Break"
+    },
+    {
+      "description": "TDS / withholding tax category applied when paying this supplier",
+      "fieldname": "tax_withholding_category",
+      "fieldtype": "Link",
+      "label": "Tax Withholding Category",
+      "options": "Tax Withholding Category"
+    },
+    {
+      "fieldname": "tax_withholding_group",
+      "fieldtype": "Link",
+      "label": "Tax Withholding Group",
+      "options": "Tax Withholding Group"
+    },
+    {
+      "fieldname": "settings_tab",
+      "fieldtype": "Tab Break",
+      "label": "Settings"
+    },
+    {
+      "fieldname": "invoice_settings_section",
+      "fieldtype": "Section Break"
+    },
+    {
+      "default": "0",
+      "description": "Disabled suppliers are hidden from selection in new transactions but remain in historical records",
+      "fieldname": "disabled",
+      "fieldtype": "Check",
+      "label": "Disabled"
+    },
+    {
+      "default": "0",
+      "description": "Frozen suppliers block ledger entries until unfrozen. Use this to temporarily lock accounting activity without disabling the supplier.",
+      "fieldname": "is_frozen",
+      "fieldtype": "Check",
+      "label": "Is Frozen"
+    },
+    {
+      "default": "0",
+      "description": "When enabled, transactions with this supplier will be blocked based on the Hold Type below",
+      "fieldname": "on_hold",
+      "fieldtype": "Check",
+      "label": "Block Supplier",
+      "show_description_on_click": 1
+    },
+    {
+      "default": "All",
+      "depends_on": "eval:doc.on_hold",
+      "fieldname": "hold_type",
+      "fieldtype": "Select",
+      "label": "Hold Type",
+      "options": "All\nInvoices\nPayments"
+    },
+    {
+      "depends_on": "eval:doc.on_hold",
+      "description": "Leave blank if the Supplier is blocked indefinitely",
+      "fieldname": "release_date",
+      "fieldtype": "Date",
+      "label": "Release Date"
+    },
+    {
+      "fieldname": "more_info_tab",
+      "fieldtype": "Tab Break",
+      "label": "More Info"
+    },
+    {
+      "fieldname": "column_break2",
+      "fieldtype": "Column Break",
+      "label": "More Information",
+      "width": "50%"
+    },
+    {
+      "fieldname": "website",
+      "fieldtype": "Data",
+      "label": "Website"
+    },
+    {
+      "fieldname": "language",
+      "fieldtype": "Link",
+      "label": "Print Language",
+      "options": "Language"
+    },
+    {
+      "fieldname": "column_break_30",
+      "fieldtype": "Column Break"
+    },
+    {
+      "description": "General information about your Supplier",
+      "fieldname": "supplier_details",
+      "fieldtype": "Text",
+      "label": "Supplier Details"
+    },
+    {
+      "fieldname": "dashboard_tab",
+      "fieldtype": "Tab Break",
+      "label": "Connections",
+      "show_dashboard": 1
+    },
+    {
+      "fieldname": "contact_and_address_tab",
+      "fieldtype": "Tab Break",
+      "label": "Address & Contact"
+    },
+    {
+      "fieldname": "block_supplier_section",
+      "fieldtype": "Section Break",
+      "label": "Block Supplier"
+    }
+  ],
+  "grid_page_length": 50,
+  "icon": "fa fa-user",
+  "idx": 1,
+  "image_field": "image",
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-07-25 10:41:55.192542",
+  "modified_by": "Administrator",
+  "module": "TransLogic",
+  "name": "Crossborder Supplier",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Purchase User"
+    },
+    {
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Purchase Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "import": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Purchase Master Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 1,
+  "row_format": "Dynamic",
+  "rows_threshold_for_grid_search": 20,
+  "search_fields": "supplier_group, alias",
+  "show_name_in_global_search": 1,
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "supplier_name",
+  "track_changes": 1
+}

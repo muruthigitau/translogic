@@ -1,0 +1,112 @@
+{
+  "app": "translogic",
+  "creation": "2026-05-10 04:29:56.246374",
+  "docstatus": 0,
+  "doctype": "Workspace Sidebar",
+  "idx": 1,
+  "items": [
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "home",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Home",
+      "link_to": "Translogistics",
+      "link_type": "Workspace",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "shield-user",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Customer",
+      "link_to": "Customer",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "album",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Crossborder Item",
+      "link_to": "Crossborder Item",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "caravan",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Crossborder",
+      "link_to": "Crossborder",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "shopping-cart",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Order",
+      "link_to": "Sales Order",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "money-coins-1",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Invoice",
+      "link_to": "Sales Invoice",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "month-view",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Quotation",
+      "link_to": "Quotation",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "car-taxi-front",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Delivery Note",
+      "link_to": "Delivery Note",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    }
+  ],
+  "modified": "2026-07-04 09:48:09.282573",
+  "modified_by": "Administrator",
+  "module": "TransLogic",
+  "name": "Translogistics",
+  "owner": "Administrator",
+  "standard": 1,
+  "title": "Translogistics"
+}

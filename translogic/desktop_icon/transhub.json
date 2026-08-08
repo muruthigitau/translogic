@@ -1,0 +1,23 @@
+{
+ "app": "translogic",
+ "bg_color": "gray",
+ "creation": "2026-08-08 09:36:43.390299",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "Transhub",
+ "link": "/transhub",
+ "link_to": "",
+ "link_type": "External",
+ "logo_url": "/assets/translogic/favicon.png",
+ "modified": "2026-08-08 09:37:33.231651",
+ "modified_by": "Administrator",
+ "name": "Transhub",
+ "owner": "Administrator",
+ "parent_icon": "Translogic",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
