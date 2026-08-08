@@ -1,3 +1,4 @@
+import useAppLogo from "@/hooks/useAppLogo";
 import { toTitleCase } from "@/utils/textConvert";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -5,6 +6,7 @@ const ListDefaultPrint = React.forwardRef(
   ({ data, title, fields, filters }, ref) => {
     const [currentDateTime, setCurrentDateTime] = useState("");
     const [isLandscape, setIsLandscape] = useState(false);
+    const logoUrl = useAppLogo("/img/logos/logo.png");
     const tableRef = useRef(null);
 
     useEffect(() => {
@@ -70,7 +72,7 @@ const ListDefaultPrint = React.forwardRef(
             <div className="fixed top-0 w-[95.5%] mx-6 flex justify-between items-center py-2 px-0 border-b-[1px] border-pink-300">
               <div className="grid grid-cols-1 -my-1 uppercase text-darkblack-900">
                 <img
-                  src="/img/logos/logo.png"
+                  src={logoUrl}
                   alt="Header"
                   className="h-20 object-cover"
                 />

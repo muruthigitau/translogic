@@ -1,7 +1,10 @@
+import useAppLogo from "@/hooks/useAppLogo";
 import { forwardRef } from "react";
 
 const ListColorPrint = forwardRef(
   ({ data, fields, title, filters, load }, ref) => {
+    const logoUrl = useAppLogo("/img/logos/logo.png");
+
     if (!load) return null;
 
     return (
@@ -27,7 +30,7 @@ const ListColorPrint = forwardRef(
           <div className="fixed top-0 w-[92.5%] flex justify-between items-center py-2 px-0 border-b-[1px] border-pink-300">
             <div className="grid grid-cols-1 -my-1 uppercase text-darkblack-900">
               <img
-                src="/img/logos/logo.png"
+                src={logoUrl}
                 alt="Header"
                 className="h-20 object-cover"
               />

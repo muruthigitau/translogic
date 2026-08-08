@@ -3,6 +3,7 @@ import SidebarList from "@/components/common/sidebar/List";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useUser } from "@/contexts/UserContext";
+import useAppLogo from "@/hooks/useAppLogo";
 import { fetchData } from "@/utils/Api";
 import {
   faAngleDoubleRight,
@@ -27,6 +28,7 @@ const Sidebar = () => {
   const { logout, currentUser } = useUser();
   const { sidebarWidth, setSidebarWidth, sidebarHidden } = useSidebar();
   const { dashboardText, pageInfo } = useNavbar();
+  const logoUrl = useAppLogo();
   const sidebarRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [sidebarLinks, setSidebarLinks] = useState([]);
@@ -105,7 +107,7 @@ const Sidebar = () => {
           <div className="flex flex-col items-center p-2 gap-y-3 shrink-0 w-full">
             <Link to="/" className="flex items-center justify-center w-full">
               <img
-                src="/assets/translogic/transhub/img/logos/logo.png"
+                src={logoUrl}
                 alt="Blox ERP Logo"
                 className={`h-10 w-auto p-1 cursor-pointer transition-all ${
                   isCollapsed ? "max-w-[40px]" : ""
