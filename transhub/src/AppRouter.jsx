@@ -11,6 +11,12 @@ import CustomerDetail from "./components/pages/customer/CustomerDetail";
 import CustomerList from "./components/pages/customer/CustomerList";
 import ItemDetail from "./components/pages/item/ItemDetail";
 import ItemList from "./components/pages/item/ItemList";
+import QuotationDetail from "./components/pages/quotation/QuotationDetail";
+import QuotationList from "./components/pages/quotation/QuotationList";
+import SalesOrderDetail from "./components/pages/sales-order/SalesOrderDetail";
+import SalesOrderList from "./components/pages/sales-order/SalesOrderList";
+import CrossborderSupplierDetail from "./components/pages/supplier/CrossborderSupplierDetail";
+import CrossborderSupplierList from "./components/pages/supplier/CrossborderSupplierList";
 import AppDashboard from "./components/workspace/AppDashboard";
 
 const AppRouter = () => {
@@ -24,12 +30,33 @@ const AppRouter = () => {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/home" element={<Home />} />
-          <Route path="/item" element={<ItemList />} />
-          <Route path="/app/:doctype" element={<AppList />} />
-          <Route path="/app/:doctype/:id" element={<AppDetail />} />
-          <Route path="/item/:id" element={<ItemDetail />} />
+
           <Route path="/customer" element={<CustomerList />} />
           <Route path="/customer/:id" element={<CustomerDetail />} />
+
+          <Route
+            path="/crossborder-supplier"
+            element={<CrossborderSupplierList />}
+          />
+          <Route
+            path="/crossborder-supplier/:id"
+            element={<CrossborderSupplierDetail />}
+          />
+          <Route path="/supplier" element={<CrossborderSupplierList />} />
+          <Route path="/supplier/:id" element={<CrossborderSupplierDetail />} />
+
+          <Route path="/crossborder-item" element={<ItemList />} />
+          <Route path="/crossborder-item/:id" element={<ItemDetail />} />
+          <Route path="/item" element={<ItemList />} />
+          <Route path="/item/:id" element={<ItemDetail />} />
+
+          <Route path="/quotation" element={<QuotationList />} />
+          <Route path="/quotation/:id" element={<QuotationDetail />} />
+          <Route path="/sales-order" element={<SalesOrderList />} />
+          <Route path="/sales-order/:id" element={<SalesOrderDetail />} />
+
+          <Route path="/app/:doctype" element={<AppList />} />
+          <Route path="/app/:doctype/:id" element={<AppDetail />} />
           <Route path="*" element={<Custom404 />} />
         </Route>
       </Route>

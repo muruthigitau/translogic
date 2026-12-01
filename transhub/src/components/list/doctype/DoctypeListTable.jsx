@@ -1,15 +1,23 @@
 import Pagination from "@/components/list/Pagination";
 import TableTemplate from "@/components/list/TableTemplate";
 import { useData } from "@/contexts/DataContext";
+import { useNavbar } from "@/contexts/NavbarContext";
 import { useFrappeGetCall, useFrappePostCall } from "frappe-react-sdk";
-import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
-const DoctypeListTable = ({ doctypeName, title }) => {
+const DoctypeListTable = ({
+  doctypeName,
+  title,
+  searchFields,
+  searchPlaceholder,
+}) => {
   const { setData } = useData();
   const params = useParams();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { updateDashboardText, updatePageInfo } = useNavbar();
   const currentDoctype = doctypeName || params.slug;
 
   const [tableConfig, setTableConfig] = useState(null);
@@ -20,6 +28,21 @@ const DoctypeListTable = ({ doctypeName, title }) => {
   const [loading, setLoading] = useState(true);
   const [listFields, setListFields] = useState([]);
   const [isSubmittable, setIsSubmittable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const text = title || currentDoctype;
+    if (!text) return;
+    updateDashboardText(text);
+    updatePageInfo({ text, link: location.pathname });
+  }, [
+    title,
+    currentDoctype,
+    location.pathname,
+    updateDashboardText,
+    updatePageInfo,
+  ]);
 
   const [activeFilters, setActiveFilters] = useState({});
   const [orderBy, setOrderBy] = useState(
@@ -89,6 +112,42 @@ const DoctypeListTable = ({ doctypeName, title }) => {
 
   const parsedFiltersArray = buildFrappeFiltersArray();
 
+  const resolvedSearchFields = useMemo(() => {
+    if (searchFields?.length) return searchFields;
+    const meta = docTypeSchema?.docs?.[0];
+    if (!meta) return ["name"];
+    const fields = new Set(["name"]);
+    if (meta.title_field) fields.add(meta.title_field);
+    (meta.search_fields || "")
+      .split(",")
+      .map((field) => field.trim())
+      .filter(Boolean)
+      .forEach((field) => fields.add(field));
+    (meta.fields || [])
+      .filter((field) => field.in_global_search)
+      .forEach((field) => fields.add(field.fieldname));
+    return [...fields];
+  }, [docTypeSchema, searchFields]);
+
+  const searchOrFilters = useMemo(() => {
+    const term = debouncedSearch.trim();
+    if (!term) return [];
+    return resolvedSearchFields.map((field) => [
+      currentDoctype,
+      field,
+      "like",
+      `%${term}%`,
+    ]);
+  }, [currentDoctype, debouncedSearch, resolvedSearchFields]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   const {
     call: fetchListData,
     result: listResult,
@@ -105,11 +164,14 @@ const DoctypeListTable = ({ doctypeName, title }) => {
     {
       doctype: currentDoctype,
       filters: JSON.stringify(parsedFiltersArray),
+      or_filters: JSON.stringify(searchOrFilters),
       fields: JSON.stringify([]),
       distinct: false,
     },
     currentDoctype
-      ? `reportview-count-${currentDoctype}-${JSON.stringify(parsedFiltersArray)}`
+      ? `reportview-count-${currentDoctype}-${JSON.stringify(
+          parsedFiltersArray,
+        )}-${JSON.stringify(searchOrFilters)}`
       : null,
   );
 
@@ -130,6 +192,7 @@ const DoctypeListTable = ({ doctypeName, title }) => {
         doctype: currentDoctype,
         fields: formattedFields,
         filters: parsedFiltersArray,
+        or_filters: searchOrFilters,
         order_by: orderBy,
         start: (currentPage - 1) * itemsPerPage,
         page_length: itemsPerPage === 0 ? 999999 : itemsPerPage,
@@ -284,6 +347,7 @@ const DoctypeListTable = ({ doctypeName, title }) => {
     activeFilters,
     listFields,
     orderBy,
+    searchOrFilters,
   ]);
 
   useEffect(() => {
@@ -326,7 +390,7 @@ const DoctypeListTable = ({ doctypeName, title }) => {
     if (currentDoctype && !loading) {
       refetchCount();
     }
-  }, [currentDoctype, activeFilters]);
+  }, [currentDoctype, activeFilters, searchOrFilters, loading, refetchCount]);
 
   useEffect(() => {
     if (currentPage > totalPages && totalPages > 0) {
@@ -412,8 +476,8 @@ const DoctypeListTable = ({ doctypeName, title }) => {
   const tableData = getTableData();
 
   return (
-    <div className="px-4 md:px-8 pt-6 pb-4 w-full flex flex-col h-screen max-h-screen overflow-hidden bg-slate-50">
-      <div className="w-full flex flex-col min-h-0 flex-grow gap-y-4">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-50 p-3 md:p-4">
+      <div className="flex min-h-0 w-full flex-grow flex-col gap-y-3">
         <TableTemplate
           tableConfig={tableConfig}
           data={tableData}
@@ -425,6 +489,12 @@ const DoctypeListTable = ({ doctypeName, title }) => {
           title={title}
           doctype={currentDoctype}
           isSubmittable={isSubmittable}
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder={
+            searchPlaceholder || `Search ${title || currentDoctype}`
+          }
+          totalEntries={totalEntries}
         />
         {tableData && tableData.length > 0 && (
           <div className="pt-2 flex-shrink-0 bg-slate-50 border-t border-gray-100">

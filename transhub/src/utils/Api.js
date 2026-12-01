@@ -24,7 +24,7 @@ const processQueue = () => {
 	Object.entries(urlCount).forEach(([url, count]) => {
 		if (count > 900) {
 			console.error(
-				`Requests for URL ${url} exceeded the allowed limit. All similar requests were killed.`,
+				`Requests for URL ${url} exceeded the allowed limit. All similar requests were killed.`
 			);
 			requestQueue = requestQueue.filter((request) => request.getUrl !== url);
 		}
@@ -67,9 +67,9 @@ const enqueueRequest = (requestFunc, getUrl) => {
 
 const formatParams = (params) => {
 	const formattedParams = {};
-	for (const [key, value] of Object.entries(params)) {
+	for (const [key, value] of Object.entries(params || {})) {
 		if (value !== undefined && value !== null && value !== "") {
-			if (Array.isArray(value)) {
+			if (Array.isArray(value) || typeof value === "object") {
 				formattedParams[key] = JSON.stringify(value);
 			} else {
 				formattedParams[key] = value;
@@ -79,12 +79,98 @@ const formatParams = (params) => {
 	return formattedParams;
 };
 
+const extractErrorMessage = (payload) => {
+	if (!payload) return "";
+	if (payload._server_messages) {
+		try {
+			return JSON.parse(payload._server_messages)
+				.map((entry) => {
+					try {
+						return JSON.parse(entry).message;
+					} catch {
+						return entry;
+					}
+				})
+				.join("\n");
+		} catch {
+			return payload._server_messages;
+		}
+	}
+	if (payload.exception) return payload.exception;
+	if (payload.message) return payload.message;
+	return "";
+};
+
+const getCsrfToken = () => {
+	const token = window.csrf_token;
+	if (token && !String(token).includes("{{")) return token;
+	if (window.frappe?.boot?.csrf_token) return window.frappe.boot.csrf_token;
+	const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+	return match ? decodeURIComponent(match[1]) : "";
+};
+
+/**
+ * Minimal Frappe request client.
+ *
+ * The desk's `frappeRequest` helper is not available in this standalone app,
+ * so the few utilities below share this fetch-based implementation instead.
+ * Resolves with `message` when the API wraps the result, matching Frappe's
+ * own request behaviour.
+ */
+const request = async ({ url, method = "GET", params, data }) => {
+	const query = params ? new URLSearchParams(formatParams(params)).toString() : "";
+	const fullUrl = `${window.location.origin}${url}${query ? `?${query}` : ""}`;
+
+	const headers = {
+		Accept: "application/json",
+		"X-Frappe-CSRF-Token": getCsrfToken(),
+	};
+
+	let body;
+	if (data instanceof FormData) {
+		body = data;
+	} else if (data !== undefined && data !== null && method !== "GET") {
+		headers["Content-Type"] = "application/json";
+		body = JSON.stringify(data);
+	}
+
+	const response = await fetch(fullUrl, {
+		method,
+		headers,
+		body,
+		credentials: "include",
+	});
+
+	const text = await response.text();
+	let payload = {};
+	if (text) {
+		try {
+			payload = JSON.parse(text);
+		} catch {
+			payload = { message: text };
+		}
+	}
+
+	if (!response.ok) {
+		const error = new Error(
+			extractErrorMessage(payload) || `Request failed (${response.status})`
+		);
+		error.httpStatus = response.status;
+		error.response = payload;
+		throw error;
+	}
+
+	return payload && Object.prototype.hasOwnProperty.call(payload, "message")
+		? payload.message
+		: payload;
+};
+
 export const fetchAll = async (params = {}, endpoint) => {
 	const formattedParams = formatParams(params);
 
 	return enqueueRequest(async () => {
 		try {
-			const response = await window.frappeRequest({
+			const response = await request({
 				url: `/api/method/${endpoint}`,
 				method: "GET",
 				params: formattedParams,
@@ -109,7 +195,7 @@ export const fetchData = async (params = {}, endpoint) => {
 
 	return enqueueRequest(async () => {
 		try {
-			const response = await window.frappeRequest({
+			const response = await request({
 				url: `/api/method/${endpoint}`,
 				method: "GET",
 				params: formattedParams,
@@ -131,7 +217,7 @@ export const fetchData = async (params = {}, endpoint) => {
 
 export const postData = async (formData = {}, endpoint) => {
 	try {
-		const response = await window.frappeRequest({
+		const response = await request({
 			url: `/api/method/${endpoint}`,
 			method: "POST",
 			data: formData,
@@ -152,7 +238,7 @@ export const postData = async (formData = {}, endpoint) => {
 
 export const updateData = async (formData = {}, endpoint) => {
 	try {
-		const response = await window.frappeRequest({
+		const response = await request({
 			url: `/api/method/${endpoint}`,
 			method: "PUT",
 			data: formData,
@@ -185,11 +271,11 @@ export const updateData1 = async (formData = {}, endpoint) => {
 							return [key, value.map((item) => item.id)];
 						}
 						return [key, value];
-					}),
+					})
 				);
 			};
 
-			const response = await window.frappeRequest({
+			const response = await request({
 				url: `/api/method/${endpoint}`,
 				method: "PUT",
 				data: transformFormData(formData),
@@ -213,7 +299,7 @@ export const updateData1 = async (formData = {}, endpoint) => {
 export const deleteData = async (endpoint) => {
 	return enqueueRequest(async () => {
 		try {
-			await window.frappeRequest({
+			await request({
 				url: `/api/method/${endpoint}`,
 				method: "DELETE",
 			});
@@ -235,7 +321,7 @@ export const deleteData = async (endpoint) => {
 const handleApiRequest = async (endpoint, formData = {}) => {
 	return enqueueRequest(async () => {
 		try {
-			const response = await window.frappeRequest({
+			const response = await request({
 				url: `/api/method/${endpoint}`,
 				method: "POST",
 				data: formData,
@@ -272,7 +358,7 @@ export const logout = async () => {
 
 export const fetchJSON = async (filePath) => {
 	try {
-		const response = await window.frappeRequest({
+		const response = await request({
 			url: "/api/method/onerc_knowledge_hub.api.load_file",
 			method: "GET",
 			params: { filePath },
@@ -284,13 +370,15 @@ export const fetchJSON = async (filePath) => {
 	}
 };
 
-export const uploadFile = async (file, folder, filename, isPrivate) => {
+export const uploadFile = async (file, folder, filename, isPrivate, options = {}) => {
 	try {
 		const formData = new FormData();
 		formData.append("file", file);
 		formData.append("folder", folder);
 		formData.append("filename", filename);
 		formData.append("is_private", isPrivate ? "1" : "0");
+		if (options.doctype) formData.append("doctype", options.doctype);
+		if (options.docname) formData.append("docname", options.docname);
 
 		const response = await fetch("/api/method/upload_file", {
 			method: "POST",

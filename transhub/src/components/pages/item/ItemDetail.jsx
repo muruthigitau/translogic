@@ -1,7 +1,5 @@
-import DoctypeForm from "../../form";
+import ItemDetailPage from "./ItemDetailPage";
 
-const ItemDetail = () => {
-  return <DoctypeForm doctypeName="Crossborder Item" />;
-};
+const ItemDetail = () => <ItemDetailPage />;
 
 export default ItemDetail;

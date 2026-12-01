@@ -10,7 +10,9 @@ import ToastTemplates from "@/components/common/toast/ToastTemplates";
 import LinkField from "@/components/fields/LinkField";
 import { useModal } from "@/contexts/ModalContext";
 import {
+  faChevronDown,
   faFilter,
+  faMagnifyingGlass,
   faRefresh,
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
@@ -41,8 +43,13 @@ const FilterBar = ({
   selectedRows = [],
   doctype,
   isSubmittable,
+  searchValue = "",
+  onSearchChange,
+  searchPlaceholder = "Search",
+  totalEntries = 0,
 }) => {
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [filterRows, setFilterRows] = useState([]);
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("desc");
@@ -198,7 +205,6 @@ const FilterBar = ({
 
   const filterKeys = Object.keys(filters || {});
   const orderedFilterKeys = [
-    "name",
     ...standardFilterFields.map((f) => f.fieldname),
     "docstatus",
   ].filter((k) => filterKeys.includes(k));
@@ -207,60 +213,144 @@ const FilterBar = ({
 
   return (
     <div className="flex flex-col bg-white border-b border-gray-100">
-      <div className="grid grid-cols-1 md:grid-cols-10 md:gap-x-2 gap-y-2 p-4">
-        <div className="col-span-1 md:col-span-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-2 w-full items-end">
-          {orderedFilterKeys.map((filterKey) => (
-            <div className="flex flex-col text-[12px]" key={filterKey}>
-              {getFieldComponent(filterKey, filters[filterKey])}
-            </div>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-lg font-bold tracking-tight text-slate-800 md:text-xl">
+            {title || config?.name}
+          </h1>
+          <p className="text-xs text-slate-500">
+            {totalEntries} record{totalEntries === 1 ? "" : "s"}
+          </p>
         </div>
+        <div className="flex items-center gap-2">
+          <CustomButton
+            className="!items-center py-1"
+            icon={faRefresh}
+            onClick={refresh}
+          />
+          <button
+            type="button"
+            onClick={handleBulkDeleteProceed}
+            disabled={!selectedRows.length}
+            title="Delete selected"
+            className={
+              !selectedRows.length ? "opacity-50 cursor-not-allowed" : ""
+            }
+          >
+            <DeleteButton />
+          </button>
+          <button type="button" onClick={handleAddButtonClick}>
+            <PrimaryButton1 text={`+ Add ${title || config?.name}`} />
+          </button>
+        </div>
+      </div>
 
-        <div className="col-span-1 md:col-span-3 flex flex-col gap-y-2">
-          <div className="flex flex-row justify-end w-full">
-            <div className="text-right flex items-center justify-end space-x-4">
-              <CustomButton
-                className="!items-center py-1"
-                icon={faRefresh}
-                onClick={refresh}
-              />
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+        {onSearchChange ? (
+          <div className="relative w-full min-w-[200px] flex-1 md:max-w-xl">
+            <FontAwesomeIcon
+              icon={faMagnifyingGlass}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={searchValue}
+              placeholder={searchPlaceholder}
+              onChange={(event) => onSearchChange(event.target.value)}
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+            />
+            {searchValue ? (
               <button
                 type="button"
-                onClick={handleBulkDeleteProceed}
-                disabled={!selectedRows.length}
-                className={
-                  !selectedRows.length ? "opacity-50 cursor-not-allowed" : ""
-                }
+                onClick={() => onSearchChange("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
-                <DeleteButton />
+                <FontAwesomeIcon icon={faTimes} className="h-3 w-3" />
               </button>
-              <button type="button" onClick={handleAddButtonClick}>
-                <PrimaryButton1 text={`+ Add ${title || config?.name}`} />
-              </button>
-            </div>
+            ) : null}
           </div>
-          <div className="flex w-full items-start justify-end space-x-2">
+        ) : null}
+
+        <button
+          type="button"
+          onClick={() => setShowFilters((open) => !open)}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+            showFilters || appliedFilterKeys.length > 0
+              ? "border-purple-200 bg-purple-50 text-purple-700"
+              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          <FontAwesomeIcon icon={faFilter} />
+          <span>Filters</span>
+          {appliedFilterKeys.length > 0 && (
+            <span className="rounded-full bg-purple-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              {appliedFilterKeys.length}
+            </span>
+          )}
+          <FontAwesomeIcon
+            icon={faChevronDown}
+            className={`text-[10px] transition-transform ${
+              showFilters ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleClearAllFilters}
+            className="text-xs font-semibold text-slate-500 transition-colors hover:text-rose-600"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {showFilters && (
+        <div className="border-t border-gray-100 bg-slate-50/70 px-4 py-3">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Filter records
+            </p>
+            <button
+              type="button"
+              onClick={handleClearAllFilters}
+              className="text-xs font-semibold text-slate-500 transition-colors hover:text-rose-600"
+            >
+              Reset all
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {orderedFilterKeys.length > 0 ? (
+              orderedFilterKeys.map((filterKey) => (
+                <div
+                  className="flex min-w-0 flex-col text-[12px]"
+                  key={filterKey}
+                >
+                  {getFieldComponent(filterKey, filters[filterKey])}
+                </div>
+              ))
+            ) : (
+              <p className="text-xs text-slate-400">
+                No standard filters. Use “Add filter” to filter on any field.
+              </p>
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-200/70 pt-3">
             <div className="relative inline-block">
-              <div className="flex justify-end w-full">
-                <button
-                  onClick={() => setShowDropdown(!showDropdown)}
-                  className="py-[0.25rem] px-3 text-xs bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-l-md flex items-center space-x-2 transition-colors"
-                >
-                  <FontAwesomeIcon icon={faFilter} className="text-gray-500" />
-                  <span>Filter</span>
-                  {appliedFilterKeys.length > 0 && (
-                    <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded-full">
-                      {appliedFilterKeys.length}
-                    </span>
-                  )}
-                </button>
-                <button
-                  onClick={handleClearAllFilters}
-                  className="py-[0.25rem] px-3 bg-gray-100 hover:bg-gray-200 border-y border-r border-gray-300 rounded-r-md text-gray-500 transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50"
+              >
+                <FontAwesomeIcon icon={faFilter} className="text-slate-400" />
+                Add filter
+                <FontAwesomeIcon
+                  icon={faChevronDown}
+                  className="text-[10px] text-slate-400"
+                />
+              </button>
               {showDropdown && (
                 <FilterDropdown
                   filterableFields={filterableFields}
@@ -274,7 +364,7 @@ const FilterBar = ({
               )}
             </div>
 
-            <div className="flex w-full items-start justify-end">
+            <div className="min-w-[240px] flex-1">
               <Sort
                 fields={
                   config?.fields?.map((f) => ({
@@ -291,7 +381,7 @@ const FilterBar = ({
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {hasActiveFilters && (
         <div className="flex flex-wrap gap-1.5 px-4 pb-3">

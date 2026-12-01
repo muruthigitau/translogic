@@ -1,0 +1,71 @@
+import { fetchData, postData } from "@/utils/Api";
+
+const cleanMessage = (message) => {
+	if (!message || typeof message !== "string") return message;
+	try {
+		const parsed = JSON.parse(message);
+		if (Array.isArray(parsed)) {
+			return parsed
+				.map((entry) => {
+					try {
+						return JSON.parse(entry).message || entry;
+					} catch {
+						return entry;
+					}
+				})
+				.join("\n");
+		}
+	} catch {
+		// Plain string message.
+	}
+	return message;
+};
+
+const unwrap = (response) => {
+	if (!response) throw new Error("No response from the server");
+	if (response.error) {
+		throw new Error(cleanMessage(response.message) || "Request failed");
+	}
+	// Api.js already resolves Frappe's `{ message }` envelope.
+	return response.data;
+};
+
+export const callGet = async (method, params = {}) => unwrap(await fetchData(params, method));
+
+export const callPost = async (method, params = {}) => unwrap(await postData(params, method));
+
+export const API = {
+	party: {
+		bootstrap: "translogic.api.party.get_party_bootstrap",
+		list: "translogic.api.party.list_parties",
+		get: "translogic.api.party.get_party",
+		save: "translogic.api.party.save_party",
+		remove: "translogic.api.party.delete_party",
+		duplicate: "translogic.api.party.duplicate_party",
+		related: "translogic.api.party.get_party_related",
+		message: "translogic.api.party.send_party_message",
+		setPrimaryContact: "translogic.api.party.set_primary_contact",
+		setPrimaryAddress: "translogic.api.party.set_primary_address",
+	},
+	item: {
+		bootstrap: "translogic.api.item.get_item_bootstrap",
+		list: "translogic.api.item.list_items",
+		get: "translogic.api.item.get_item",
+		save: "translogic.api.item.save_item",
+		remove: "translogic.api.item.delete_item",
+		duplicate: "translogic.api.item.duplicate_item",
+		related: "translogic.api.item.get_item_related",
+	},
+	trade: {
+		bootstrap: "translogic.api.trade.get_trade_bootstrap",
+		list: "translogic.api.trade.list_trade_documents",
+		get: "translogic.api.trade.get_trade_document",
+		save: "translogic.api.trade.save_trade_document",
+		submit: "translogic.api.trade.submit_trade_document",
+		cancel: "translogic.api.trade.cancel_trade_document",
+		remove: "translogic.api.trade.delete_trade_document",
+		convert: "translogic.api.trade.convert_quotation_to_sales_order",
+		searchItems: "translogic.api.trade.search_crossborder_items",
+		openQuotations: "translogic.api.trade.list_open_quotations",
+	},
+};

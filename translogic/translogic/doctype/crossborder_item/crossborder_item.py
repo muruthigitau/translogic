@@ -7,7 +7,13 @@ from frappe.model.document import Document
 
 class CrossborderItem(Document):
 	def after_insert(self):
-		self.send_arrival_whatsapp_notification()
+		try:
+			self.send_arrival_whatsapp_notification()
+		except Exception as e:
+			frappe.log_error(
+				title="Crossborder Item WhatsApp Notification",
+				message=f"Failed to send arrival notification for {self.name}: {e}",
+			)
 
 	def before_save(self):
 		self.generate_qr_code()
@@ -22,15 +28,17 @@ class CrossborderItem(Document):
 		self.generate_barcode()
 
 	def send_arrival_whatsapp_notification(self):
+		if not frappe.db.exists("DocType", "WhatsApp Message"):
+			return
+
 		receiver_no = (
 			getattr(self, "mobile_no", None)
 			or getattr(self, "phone", None)
 			or getattr(self, "contact_no", None)
 		)
 		if not receiver_no and self.customer:
-			receiver_no = frappe.db.get_value("Customer", self.customer, "mobile_no") or frappe.db.get_value(
-				"Customer", self.customer, "phone"
-			)
+			if frappe.db.exists("Customer", self.customer):
+				receiver_no = frappe.db.get_value("Customer", self.customer, "mobile_no")
 
 		if not receiver_no:
 			return

@@ -1,7 +1,5 @@
-import DoctypeForm from "../../form";
+import PartyDetailPage from "../party/PartyDetailPage";
 
-const CustomerDetail = () => {
-  return <DoctypeForm doctypeName="Customer" />;
-};
+const CustomerDetail = () => <PartyDetailPage configKey="customer" />;
 
 export default CustomerDetail;

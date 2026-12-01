@@ -12,13 +12,13 @@
   "item_name",
   "customer",
   "customer_name",
+  "crossborder_supplier",
   "item_condition",
   "packaging_type",
   "item_group",
   "column_ls0l",
   "status",
   "price",
-  "supplier",
   "weight",
   "quantity",
   "exclude_in_inventory_list",
@@ -31,7 +31,11 @@
   "description",
   "tab_7d5p",
   "qr_code",
-  "barcode"
+  "barcode",
+  "tab_trade",
+  "trade_section",
+  "quotation",
+  "sales_order"
  ],
  "fields": [
   {
@@ -85,13 +89,16 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Customer",
-   "options": "Customer"
+   "options": "Customer",
+   "reqd": 1
   },
   {
-   "fieldname": "supplier",
+   "fieldname": "crossborder_supplier",
    "fieldtype": "Link",
-   "label": "Supplier",
-   "options": "Supplier"
+   "in_filter": 1,
+   "in_standard_filter": 1,
+   "label": "Crossborder Supplier",
+   "options": "Crossborder Supplier"
   },
   {
    "default": "New",
@@ -204,6 +211,32 @@
    "fieldname": "customer_name",
    "fieldtype": "Data",
    "label": "Customer Name"
+  },
+  {
+   "fieldname": "tab_trade",
+   "fieldtype": "Tab Break",
+   "label": "Trade"
+  },
+  {
+   "fieldname": "trade_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Documents"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "no_copy": 1,
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "no_copy": 1,
+   "options": "Sales Order",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

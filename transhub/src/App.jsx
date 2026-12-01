@@ -9,6 +9,7 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import { FrappeProvider } from "frappe-react-sdk";
 import { Toaster } from "react-hot-toast";
 import Modal from "react-modal";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -20,6 +21,7 @@ Modal.setAppElement("#root");
 function App() {
   const location = useLocation();
   useKeyEvents();
+  const scrollRef = useRef(null);
 
   const authRoutes = [
     "/login",
@@ -29,32 +31,38 @@ function App() {
   ];
   const isAuthPage = authRoutes.includes(location.pathname);
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [location.pathname]);
+
   return (
-    <div className="App min-h-screen w-full bg-gray-50 flex flex-col">
+    <div className="App flex h-screen h-dvh w-full flex-col overflow-hidden bg-gray-50">
       <FrappeProvider enableSocket={false}>
         <UserProvider>
           <AppProviders>
             <DynamicHead />
 
-            <div className="m-0 font-sans text-base antialiased font-normal font-lato text-slate-500 flex-grow flex w-full min-h-0">
+            <div className="m-0 flex min-h-0 w-full flex-1 font-sans font-normal font-lato text-base text-slate-500 antialiased">
               <ToastContainer />
 
-              <main className="flex w-full flex-grow min-w-0 relative">
+              <main className="relative flex min-h-0 w-full flex-1 overflow-hidden">
                 {!isAuthPage && (
-                  <div className="min-h-full flex-shrink-0 z-20 bg-white">
+                  <div className="z-20 h-full flex-shrink-0 bg-white">
                     <Sidebar />
                   </div>
                 )}
 
-                <div className="flex-grow flex flex-col min-w-0 min-h-full relative">
-                  {!isAuthPage && <div className="pt-1 md:pt-14" />}
-
-                  <div className="flex-grow w-full min-w-0">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <div
+                    id="app-scroll"
+                    ref={scrollRef}
+                    className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
+                  >
                     <Outlet />
                   </div>
 
                   {!isAuthPage && (
-                    <div className="mt-auto w-full flex-shrink-0">
+                    <div className="w-full flex-shrink-0">
                       <Footer />
                     </div>
                   )}

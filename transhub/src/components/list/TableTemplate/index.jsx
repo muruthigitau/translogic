@@ -21,6 +21,10 @@ const TableTemplate = ({
   title,
   doctype,
   isSubmittable,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
+  totalEntries,
 }) => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [selectedRowsData, setSelectedRowsData] = useState([]);
@@ -188,6 +192,10 @@ const TableTemplate = ({
               selectedRows={selectedRowsData}
               doctype={doctype}
               isSubmittable={isSubmittable}
+              searchValue={searchValue}
+              onSearchChange={onSearchChange}
+              searchPlaceholder={searchPlaceholder}
+              totalEntries={totalEntries}
             />
           </div>
           <div className="relative flex flex-col min-w-0 bg-white w-full flex-grow min-h-0 overflow-hidden">

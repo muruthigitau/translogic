@@ -5,7 +5,7 @@ frappe.ui.form.on("Crossborder Supplier", {
 	setup: function (frm) {
 		frm.set_query("supplier_primary_contact", function (doc) {
 			return {
-				query: "masafalogistics.masafalogistics.doctype.crossborder_supplier.crossborder_supplier.get_supplier_primary",
+				query: "translogic.translogic.doctype.crossborder_supplier.crossborder_supplier.get_supplier_primary",
 				filters: {
 					supplier: doc.name,
 					type: "Contact",
@@ -15,7 +15,7 @@ frappe.ui.form.on("Crossborder Supplier", {
 
 		frm.set_query("supplier_primary_address", function (doc) {
 			return {
-				query: "masafalogistics.masafalogistics.doctype.crossborder_supplier.crossborder_supplier.get_supplier_primary",
+				query: "translogic.translogic.doctype.crossborder_supplier.crossborder_supplier.get_supplier_primary",
 				filters: {
 					supplier: doc.name,
 					type: "Address",
@@ -55,7 +55,7 @@ frappe.ui.form.on("Crossborder Supplier", {
 						party_name: frm.doc.supplier_name,
 					});
 				},
-				__("View"),
+				__("View")
 			);
 		}
 	},

@@ -1,7 +1,23 @@
-import DoctypeListTable from "../../list/doctype/DoctypeListTable";
+import DoctypeListTable from "@/components/list/doctype/DoctypeListTable";
 
-const ItemList = () => {
-  return <DoctypeListTable doctypeName="Crossborder Item" title="Item" />;
-};
+const SEARCH_FIELDS = [
+  "name",
+  "item_name",
+  "customer",
+  "customer_name",
+  "crossborder_supplier",
+  "weight",
+  "packaging_type",
+  "description",
+];
+
+const ItemList = () => (
+  <DoctypeListTable
+    doctypeName="Crossborder Item"
+    title="Crossborder Item"
+    searchFields={SEARCH_FIELDS}
+    searchPlaceholder="Search item, customer, supplier, weight or packaging"
+  />
+);
 
 export default ItemList;

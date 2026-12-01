@@ -86,11 +86,11 @@ const Sidebar = () => {
       <aside
         className={`${
           !sidebarHidden ? "block" : "hidden"
-        } pt-2 md:pt-0 md:mt-0 relative z-10 flex flex-col h-full overflow-visible group`}
+        } pt-2 md:pt-0 md:mt-0 relative z-10 flex h-full min-h-0 flex-col overflow-visible group`}
         ref={sidebarRef}
         style={{ width: isCollapsed ? "76px" : "260px" }}
       >
-        <div className="h-full ease-nav-brand flex flex-col border-0 p-1 antialiased left-0 bg-white w-full border-r border-slate-100 shadow-[6px_0_24px_-16px_rgba(15,23,42,0.15)] relative overflow-visible">
+        <div className="h-full min-h-0 ease-nav-brand flex flex-col border-0 p-1 antialiased left-0 bg-white w-full border-r border-slate-100 shadow-[6px_0_24px_-16px_rgba(15,23,42,0.15)] relative overflow-visible">
           <button
             onClick={toggleSidebar}
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -128,8 +128,8 @@ const Sidebar = () => {
 
           <hr className="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-purple-200/70 to-transparent shrink-0 w-full" />
 
-          <div className="flex flex-col flex-grow overflow-hidden pr-2 w-full">
-            <div className="overflow-y-auto overflow-x-hidden flex-grow scrollbar scrollbar-thin scrollbar-thumb-purple-100 scrollbar-track-transparent mb-4 w-full overflow-visible">
+          <div className="flex min-h-0 flex-grow flex-col overflow-hidden pr-2 w-full">
+            <div className="overflow-y-auto overflow-x-hidden flex-grow min-h-0 scrollbar scrollbar-thin scrollbar-thumb-purple-100 scrollbar-track-transparent mb-4 w-full">
               <div className="flex flex-col w-full items-center overflow-visible">
                 <div className="px-2 my-2 w-full">
                   <Search isCollapsed={isCollapsed} />
@@ -161,7 +161,7 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faCartShopping}
                     text={isCollapsed ? "" : "Crossborder Item"}
-                    link="/app/Crossborder Item"
+                    link="/crossborder-item"
                     permission="view_item"
                     active={dashboardText === "Crossborder Item"}
                   />
@@ -175,16 +175,16 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faPerson}
                     text={isCollapsed ? "" : "Customer"}
-                    link="/app/Customer"
+                    link="/customer"
                     permission="view_customer"
                     active={dashboardText === "Customer"}
                   />
                   <SidebarList
                     icon={faSailboat}
-                    text={isCollapsed ? "" : "Supplier"}
-                    link="/app/Supplier"
+                    text={isCollapsed ? "" : "Crossborder Supplier"}
+                    link="/crossborder-supplier"
                     permission="view_supplier"
-                    active={dashboardText === "Supplier"}
+                    active={dashboardText === "Crossborder Supplier"}
                   />
                   <SidebarList
                     icon={faFileInvoice}
@@ -196,14 +196,14 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faFileInvoice}
                     text={isCollapsed ? "" : "Sales Order"}
-                    link="/app/Sales Order"
+                    link="/sales-order"
                     permission="view_invoice"
                     active={dashboardText === "Sales Order"}
                   />
                   <SidebarList
                     icon={faQuoteLeft}
                     text={isCollapsed ? "" : "Quotation"}
-                    link="/app/Quotation"
+                    link="/quotation"
                     permission="view_invoice"
                     active={dashboardText === "Quotation"}
                   />
