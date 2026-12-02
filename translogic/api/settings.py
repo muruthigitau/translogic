@@ -8,9 +8,20 @@ billing line item instead of a new Item per parcel.
 
 import frappe
 
+from translogic.api.utils import default_company
+
 SETTINGS_DOCTYPE = "TransLogic Settings"
 ITEM_TABLE = "crossborder_item_defaults"
 LOCATION_TABLE = "location_defaults"
+
+
+@frappe.whitelist()
+def get_company_context():
+	"""Companies the session user may pick between, plus the current default."""
+	return {
+		"company": default_company(),
+		"companies": frappe.get_all("Company", pluck="name", order_by="name asc"),
+	}
 
 
 def get_settings():

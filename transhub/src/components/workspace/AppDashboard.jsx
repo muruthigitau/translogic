@@ -57,7 +57,7 @@ const moduleCategories = [
       {
         text: "Delivery Note",
         icon: faTruckPickup,
-        baseLink: "/app/Delivery Note",
+        baseLink: "/delivery-note",
       },
       {
         text: "Payment Entry",

@@ -89,5 +89,25 @@ export const API = {
 		cancel: "translogic.api.payment.cancel_payment_entry",
 		remove: "translogic.api.payment.delete_payment_entry",
 	},
+	delivery: {
+		bootstrap: "translogic.api.delivery.get_delivery_bootstrap",
+		searchItems: "translogic.api.delivery.search_delivery_items",
+		sources: "translogic.api.delivery.list_delivery_sources",
+		sourceItems: "translogic.api.delivery.get_delivery_source_items",
+		get: "translogic.api.delivery.get_delivery_note",
+		create: "translogic.api.delivery.create_delivery_note",
+		save: "translogic.api.delivery.save_delivery_note",
+		check: "translogic.api.delivery.check_delivery_note",
+		submit: "translogic.api.delivery.submit_delivery_note",
+		cancel: "translogic.api.delivery.cancel_delivery_note",
+		remove: "translogic.api.delivery.delete_delivery_note",
+	},
+	company: {
+		context: "translogic.api.settings.get_company_context",
+	},
+	core: {
+		setSessionDefaults:
+			"frappe.core.doctype.session_default_settings.session_default_settings.set_session_default_values",
+	},
 };
 

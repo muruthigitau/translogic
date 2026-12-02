@@ -9,6 +9,8 @@ import AppDetail from "./components/pages/app/AppDetail";
 import AppList from "./components/pages/app/AppList";
 import CustomerDetail from "./components/pages/customer/CustomerDetail";
 import CustomerList from "./components/pages/customer/CustomerList";
+import DeliveryNoteDetail from "./components/pages/delivery-note/DeliveryNoteDetail";
+import DeliveryNoteList from "./components/pages/delivery-note/DeliveryNoteList";
 import ItemDetail from "./components/pages/item/ItemDetail";
 import ItemList from "./components/pages/item/ItemList";
 import QuotationDetail from "./components/pages/quotation/QuotationDetail";
@@ -62,6 +64,8 @@ const AppRouter = () => {
           <Route path="/sales-invoice/:id" element={<SalesInvoiceDetail />} />
           <Route path="/payment-entry" element={<PaymentEntryList />} />
           <Route path="/payment-entry/:id" element={<PaymentEntryDetail />} />
+          <Route path="/delivery-note" element={<DeliveryNoteList />} />
+          <Route path="/delivery-note/:id" element={<DeliveryNoteDetail />} />
 
           <Route path="/app/:doctype" element={<AppList />} />
           <Route path="/app/:doctype/:id" element={<AppDetail />} />

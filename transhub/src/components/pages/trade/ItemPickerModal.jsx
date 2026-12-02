@@ -13,13 +13,28 @@ import {
 import { money, statusTone } from "@/components/pages/common/constants";
 import { notify } from "@/utils/notify";
 
-const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
+const ItemPickerModal = ({
+  open,
+  onClose,
+  onSelect,
+  company,
+  customer,
+  destination,
+  status: fixedStatus,
+  method = API.trade.searchItems,
+  title = "Add crossborder items",
+  hint,
+}) => {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("New");
+  const [status, setStatus] = useState(fixedStatus ?? "New");
   const [rows, setRows] = useState([]);
   const [selected, setSelected] = useState({});
   const [loading, setLoading] = useState(false);
-  const ready = Boolean(company && customer);
+  const ready = Boolean(company && customer && (!destination || destination));
+
+  useEffect(() => {
+    if (fixedStatus !== undefined) setStatus(fixedStatus);
+  }, [fixedStatus]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -30,12 +45,13 @@ const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
     let mounted = true;
     setLoading(true);
     const timer = setTimeout(() => {
-      callGet(API.trade.searchItems, {
+      callGet(method, {
         search,
         status,
         limit: 50,
         company,
         customer,
+        destination,
       })
         .then((response) => mounted && setRows(response || []))
         .catch((error) => mounted && notify.error(error.message))
@@ -45,7 +61,7 @@ const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
       mounted = false;
       clearTimeout(timer);
     };
-  }, [open, search, status, company, customer, ready]);
+  }, [open, search, status, company, customer, destination, method, ready]);
 
   useEffect(() => {
     if (!open) setSelected({});
@@ -66,7 +82,7 @@ const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
     <Modal
       open={open}
       wide
-      title="Add crossborder items"
+      title={title}
       onClose={onClose}
       footer={
         <>
@@ -92,23 +108,25 @@ const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <Select
-          value={status}
-          options={[
-            { value: "", label: "All statuses" },
-            { value: "New", label: "New only" },
-            { value: "Received", label: "Received" },
-            { value: "Loading", label: "Loading" },
-            { value: "In Transit", label: "In transit" },
-          ]}
-          className="w-44"
-          onChange={(event) => setStatus(event.target.value)}
-        />
+        {fixedStatus === undefined ? (
+          <Select
+            value={status}
+            options={[
+              { value: "", label: "All statuses" },
+              { value: "New", label: "New only" },
+              { value: "Received", label: "Received" },
+              { value: "Loading", label: "Loading" },
+              { value: "In Transit", label: "In transit" },
+            ]}
+            className="w-44"
+            onChange={(event) => setStatus(event.target.value)}
+          />
+        ) : null}
       </div>
 
       {!ready ? (
         <div className="rounded-xl border border-dashed border-amber-200 bg-amber-50/60 px-3 py-6 text-center text-xs text-amber-700">
-          Select a company and a customer first — only their crossborder items can be added.
+          {hint || "Select a company and a customer first — only their crossborder items can be added."}
         </div>
       ) : loading ? (
         <Spinner label="Searching items" />

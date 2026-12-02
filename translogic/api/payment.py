@@ -74,6 +74,49 @@ def _bank_account(pe, paid_to=None):
 	return bank
 
 
+def _mode_of_payment_options(company):
+	"""Modes of payment with their default bank/cash account for the company."""
+	options = []
+	for row in frappe.get_all(
+		"Mode of Payment", filters={"enabled": 1}, fields=["name"], order_by="name asc"
+	):
+		account = frappe.db.get_value(
+			"Mode of Payment Account",
+			{"parent": row.name, "company": company},
+			"default_account",
+		)
+		options.append({"name": row.name, "default_account": account})
+	return options
+
+
+def _bank_account_options(company):
+	"""Bank Account records of the company, with the currency of their ledger."""
+	rows = frappe.get_all(
+		"Bank Account",
+		filters={"company": company, "disabled": 0},
+		fields=["name", "account_name", "account", "bank"],
+		order_by="name asc",
+		limit_page_length=0,
+	)
+	accounts = [row.account for row in rows if row.account]
+	currencies = (
+		{
+			row.name: row.account_currency
+			for row in frappe.get_all(
+				"Account",
+				filters={"name": ("in", accounts)},
+				fields=["name", "account_currency"],
+				limit_page_length=0,
+			)
+		}
+		if accounts
+		else {}
+	)
+	for row in rows:
+		row["account_currency"] = currencies.get(row.account)
+	return rows
+
+
 @frappe.whitelist()
 def get_payment_bootstrap(customer=None, company=None):
 	company = company or default_company()
@@ -89,9 +132,8 @@ def get_payment_bootstrap(customer=None, company=None):
 		"currency": default_currency(company),
 		"posting_date": today(),
 		"party_account": party_account,
-		"mode_of_payments": frappe.get_all(
-			"Mode of Payment", filters={"enabled": 1}, pluck="name", order_by="name asc"
-		),
+		"mode_of_payments": _mode_of_payment_options(company),
+		"bank_accounts": _bank_account_options(company),
 		"bank_cash_accounts": frappe.get_all(
 			"Account",
 			filters={
@@ -285,11 +327,21 @@ def _prepare(pe, data, company):
 	pe.reference_no = data.get("reference_no") or None
 	pe.reference_date = getdate(data.get("reference_date")) if data.get("reference_date") else pe.posting_date
 	pe.remarks = data.get("remarks") or None
-	pe.bank_account = data.get("bank_account") or None
 
+	paid_to = data.get("paid_to")
+	bank_account = data.get("bank_account") or None
+	if bank_account:
+		account = frappe.db.get_value("Bank Account", bank_account, "account")
+		if not account:
+			frappe.throw(
+				_("Bank Account {0} has no ledger account").format(frappe.bold(bank_account)),
+				frappe.ValidationError,
+			)
+		paid_to = account
+	pe.bank_account = bank_account
 	pe.paid_from = _party_account(pe.party, pe.company)
 	pe.paid_from_account_currency = frappe.get_cached_value("Account", pe.paid_from, "account_currency")
-	bank = _bank_account(pe, data.get("paid_to"))
+	bank = _bank_account(pe, paid_to)
 	pe.paid_to = bank.account
 	pe.paid_to_account_currency = bank.account_currency
 

@@ -12,8 +12,7 @@ from frappe import _
 from frappe.utils import add_days, cint, flt, strip_html, today
 
 from translogic.api.crossborder import get_used_names
-from translogic.api.item import create_item_from_trade_row, default_item_group
-from translogic.api.settings import get_company_defaults
+from translogic.api.item import create_item_from_trade_row, erpnext_item_for
 from translogic.api.utils import (
 	as_list,
 	default_company,
@@ -310,7 +309,7 @@ def _build_item_rows(doctype, items, customer, crossborder_supplier=None, compan
 		qty = payload.get("qty")
 		qty = flt(qty) if qty not in (None, "") else (flt(xbi.quantity) or 1)
 
-		item_code = _ensure_erpnext_item(xbi, company)
+		item_code = erpnext_item_for(xbi, company)
 		row = {
 			"item_code": item_code,
 			"item_name": payload.get("item_name") or xbi.item_name,
@@ -324,45 +323,6 @@ def _build_item_rows(doctype, items, customer, crossborder_supplier=None, compan
 			row["crossborder_item"] = xbi.name
 		rows.append(row)
 	return rows
-
-
-def _ensure_erpnext_item(xbi, company=None):
-	"""Return the ERPNext Item used to bill a Crossborder Item.
-
-	TransLogic Settings pins one Item per company, so every parcel is billed
-	through the same line item. Sites without that mapping fall back to a
-	non-stock Item created once per Crossborder Item (``XBI-<name>``).
-	"""
-	item_code = get_company_defaults(company or xbi.get("company")).get("default_item")
-	if item_code and frappe.db.exists("Item", item_code):
-		return item_code
-
-	item_code = f"XBI-{xbi.name}"
-	if frappe.db.exists("Item", item_code):
-		return item_code
-
-	item = frappe.new_doc("Item")
-	item.item_code = item_code
-	item.item_name = xbi.item_name or xbi.name
-	item.item_group = (
-		xbi.item_group if frappe.db.exists("Item Group", xbi.item_group) else default_item_group()
-	)
-	item.stock_uom = _default_uom()
-	item.is_stock_item = 0
-	item.is_sales_item = 1
-	item.is_purchase_item = 0
-	item.description = xbi.description or xbi.item_name
-	item.flags.ignore_permissions = True
-	item.insert()
-	return item_code
-
-
-def _default_uom():
-	for candidate in ("Nos", "Unit", "Kg"):
-		if frappe.db.exists("UOM", candidate):
-			return candidate
-	rows = frappe.get_all("UOM", pluck="name", order_by="name asc", limit=1)
-	return rows[0] if rows else "Nos"
 
 
 @frappe.whitelist()

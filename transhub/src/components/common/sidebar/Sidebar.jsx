@@ -219,7 +219,7 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faTruckPickup}
                     text={isCollapsed ? "" : "Delivery Note"}
-                    link="/app/Delivery Note"
+                    link="/delivery-note"
                     permission="view_dispatch"
                     active={dashboardText === "Delivery Note"}
                   />

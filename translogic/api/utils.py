@@ -149,9 +149,10 @@ def get_link_options(doctype, search="", limit=100, filters=None):
 
 
 def default_company():
-	"""Session/global default company, falling back to the first company."""
+	"""Working company: session default (``company``), legacy key, then global."""
 	return (
-		frappe.defaults.get_user_default("Company")
+		frappe.defaults.get_user_default("company")
+		or frappe.defaults.get_user_default("Company")
 		or frappe.defaults.get_global_default("company")
 		or frappe.db.get_value("Company", {}, "name")
 	)

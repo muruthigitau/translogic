@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Banknote, CheckCircle2, Save, Send, Trash2, XCircle } from "lucide-react";
+import { Banknote, CheckCircle2, Save, Trash2, XCircle } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import { API, callGet, callPost } from "@/components/pages/common/api";
@@ -30,6 +30,7 @@ const emptyFields = {
   company: "",
   posting_date: "",
   mode_of_payment: "",
+  bank_account: "",
   paid_to: "",
   reference_no: "",
   reference_date: "",
@@ -42,6 +43,7 @@ const fieldsFromDocument = (doc) => ({
   company: doc?.fields?.company || "",
   posting_date: doc?.fields?.posting_date || "",
   mode_of_payment: doc?.fields?.mode_of_payment || "",
+  bank_account: doc?.fields?.bank_account || "",
   paid_to: doc?.fields?.paid_to || "",
   reference_no: doc?.fields?.reference_no || "",
   reference_date: doc?.fields?.reference_date || "",
@@ -78,6 +80,10 @@ const PaymentEntryDetail = () => {
   const { reloadDesk } = useDeskDocument("Payment Entry", isNew ? null : id);
 
   const readOnly = Boolean(doc?.docstatus);
+  const savedState = doc?.name
+    ? JSON.stringify({ fields: fieldsFromDocument(doc), allocations: allocationsFromDocument(doc) })
+    : "";
+  const dirty = Boolean(doc?.name) && savedState !== JSON.stringify({ fields, allocations });
   const selectedAccount = (bootstrap?.bank_cash_accounts || []).find(
     (row) => row.name === fields.paid_to,
   );
@@ -86,7 +92,24 @@ const PaymentEntryDetail = () => {
     doc?.fields?.paid_to_account_currency ||
     bootstrap?.currency;
 
-  const patch = (key, value) => setFields((current) => ({ ...current, [key]: value }));
+  const patch = (key, value) =>
+    setFields((current) => {
+      if (key === "mode_of_payment") {
+        // A mode of payment carries its own default bank/cash account.
+        const mode = (bootstrap?.mode_of_payments || []).find((row) => row.name === value);
+        return {
+          ...current,
+          mode_of_payment: value,
+          paid_to: mode?.default_account || current.paid_to,
+        };
+      }
+      if (key === "bank_account") {
+        // Picking a bank account sets its ledger account on the payment.
+        const bank = (bootstrap?.bank_accounts || []).find((row) => row.name === value);
+        return { ...current, bank_account: value, paid_to: bank?.account || current.paid_to };
+      }
+      return { ...current, [key]: value };
+    });
 
 
   useEffect(() => {
@@ -241,25 +264,21 @@ const PaymentEntryDetail = () => {
     return true;
   };
 
-  const save = async (submit) => {
+  const save = async () => {
     if (!validate()) return;
-    setBusy(submit ? "save-submit" : "save");
+    setBusy("save");
     try {
       const response = isNew
-        ? await callPost(API.payment.create, { data: buildPayload(submit) })
+        ? await callPost(API.payment.create, { data: buildPayload(false) })
         : await callPost(API.payment.save, { name: id, data: buildPayload(false) });
 
       setDoc(response);
       setFields(fieldsFromDocument(response));
       setAllocations(allocationsFromDocument(response));
-      notify.success(`Payment ${submit ? "submitted" : "saved"}`);
+      notify.success("Payment saved");
 
       if (isNew) {
         navigate(`${BASE_PATH}/${encodeURIComponent(response.name)}`, { replace: true });
-      } else if (submit) {
-        const submitted = await callPost(API.payment.submit, { name: response.name });
-        setDoc(submitted);
-        await reloadDesk?.();
       } else {
         await reloadDesk?.();
       }
@@ -333,27 +352,18 @@ const PaymentEntryDetail = () => {
               size="sm"
               icon={Save}
               disabled={Boolean(busy)}
-              onClick={() => save(false)}
+              onClick={save}
             >
-              {busy === "save" ? "Saving…" : "Save draft"}
-            </Button>
-          ) : null}
-          {!readOnly ? (
-            <Button
-              variant="success"
-              size="sm"
-              icon={CheckCircle2}
-              disabled={Boolean(busy)}
-              onClick={() => save(true)}
-            >
-              {busy === "save-submit" ? "Submitting…" : "Save & submit"}
+              {busy === "save" ? "Saving…" : "Save"}
             </Button>
           ) : null}
           {doc?.docstatus === 0 && !isNew ? (
             <Button
+              variant="success"
               size="sm"
-              icon={Send}
-              disabled={Boolean(busy)}
+              icon={CheckCircle2}
+              disabled={Boolean(busy) || dirty}
+              title={dirty ? "Save your changes first" : "Submit and post this receipt"}
               onClick={() =>
                 runAction("submit", API.payment.submit, {
                   title: "Submit Payment Entry?",
@@ -470,21 +480,38 @@ const PaymentEntryDetail = () => {
             />
           </Field>
 
-          <Field label="Mode of payment">
+          <Field label="Mode of payment" hint="Sets the default bank/cash account.">
             <Select
               value={fields.mode_of_payment || ""}
               onChange={(event) => patch("mode_of_payment", event.target.value)}
             >
               <option value="">—</option>
               {(bootstrap?.mode_of_payments || []).map((option) => (
-                <option key={option} value={option}>
-                  {option}
+                <option key={option.name} value={option.name}>
+                  {option.name}
+                  {option.default_account ? ` · ${option.default_account}` : ""}
                 </option>
               ))}
             </Select>
           </Field>
 
-          <Field label="Bank / cash account" hint="Defaults to the company's default account.">
+          <Field label="Bank account" hint="Bank Account; its ledger account fills in below.">
+            <Select
+              value={fields.bank_account || ""}
+              onChange={(event) => patch("bank_account", event.target.value)}
+            >
+              <option value="">—</option>
+              {(bootstrap?.bank_accounts || []).map((option) => (
+                <option key={option.name} value={option.name}>
+                  {option.account_name || option.name}
+                  {option.bank ? ` · ${option.bank}` : ""}
+                  {option.account_currency ? ` (${option.account_currency})` : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Bank / cash account" hint="Ledger account the money lands in.">
             <Select
               value={fields.paid_to || ""}
               onChange={(event) => patch("paid_to", event.target.value)}

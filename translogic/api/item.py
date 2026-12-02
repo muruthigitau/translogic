@@ -368,6 +368,45 @@ def create_item_from_trade_row(row, customer, crossborder_supplier=None, company
 	return item.name
 
 
+def erpnext_item_for(xbi, company=None):
+	"""Return the ERPNext Item used to bill a Crossborder Item.
+
+	TransLogic Settings pins one Item per company, so every parcel is billed
+	through the same line item. Sites without that mapping fall back to a
+	non-stock Item created once per Crossborder Item (``XBI-<name>``).
+	"""
+	item_code = get_company_defaults(company or xbi.get("company")).get("default_item")
+	if item_code and frappe.db.exists("Item", item_code):
+		return item_code
+
+	item_code = f"XBI-{xbi.name}"
+	if frappe.db.exists("Item", item_code):
+		return item_code
+
+	item = frappe.new_doc("Item")
+	item.item_code = item_code
+	item.item_name = xbi.item_name or xbi.name
+	item.item_group = (
+		xbi.item_group if frappe.db.exists("Item Group", xbi.item_group) else default_item_group()
+	)
+	item.stock_uom = default_uom()
+	item.is_stock_item = 0
+	item.is_sales_item = 1
+	item.is_purchase_item = 0
+	item.description = xbi.description or xbi.item_name
+	item.flags.ignore_permissions = True
+	item.insert()
+	return item_code
+
+
+def default_uom():
+	for candidate in ("Nos", "Unit", "Kg"):
+		if frappe.db.exists("UOM", candidate):
+			return candidate
+	rows = frappe.get_all("UOM", pluck="name", order_by="name asc", limit=1)
+	return rows[0] if rows else "Nos"
+
+
 def default_item_group():
 	for candidate in ("Services", "Products", "Consumable"):
 		if frappe.db.exists("Item Group", candidate):
