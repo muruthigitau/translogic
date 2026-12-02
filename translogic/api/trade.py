@@ -370,7 +370,15 @@ def cancel_trade_document(doctype, name):
 
 
 @frappe.whitelist()
-def search_crossborder_items(search="", status=None, limit=30, only_available=1, company=None, customer=None):
+def search_crossborder_items(
+	search="",
+	status=None,
+	limit=30,
+	only_available=1,
+	company=None,
+	customer=None,
+	exclude=None,
+):
 	filters = {}
 	if company:
 		filters["company"] = company
@@ -378,6 +386,9 @@ def search_crossborder_items(search="", status=None, limit=30, only_available=1,
 		filters["customer"] = customer
 	if status:
 		filters["status"] = status
+	skip = [name for name in as_list(exclude) if isinstance(name, str) and name]
+	if skip:
+		filters["name"] = ("not in", skip)
 	or_filters = []
 	if search:
 		or_filters = [

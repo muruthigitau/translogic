@@ -263,6 +263,7 @@ const TradeLines = ({ lines, onChange, readOnly, currency, company, customer }) 
         onSelect={addSelected}
         company={company}
         customer={customer}
+        exclude={lines.map((line) => line.crossborder_item).filter(Boolean)}
       />
     </div>
   );

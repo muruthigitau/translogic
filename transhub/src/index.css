@@ -130,3 +130,52 @@ body {
 .custom-select__single-value {
 	color: #4a5568 !important; /* Text color for selected value */
 }
+
+/* Multi-select chips (e.g. the item picker) */
+.custom-select__multi-value {
+	background-color: #f3e8ff !important; /* purple-100 */
+	border-radius: 0.5rem !important;
+	color: #7e22ce !important; /* purple-700 */
+}
+.custom-select__multi-value__label {
+	color: #7e22ce !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	padding: 0.05rem 0.25rem !important;
+}
+.custom-select__multi-value__remove {
+	color: #a855f7 !important;
+	border-radius: 0 0.5rem 0.5rem 0 !important;
+}
+.custom-select__multi-value__remove:hover {
+	background-color: #e9d5ff !important;
+	color: #6b21a8 !important;
+}
+
+/*
+ * Roomier multi-select used by the crossborder item picker: a tall control so
+ * many chosen items stay visible, and a long option list.
+ */
+.item-multiselect .custom-select__control {
+	min-height: 9rem !important;
+	align-items: flex-start !important;
+	padding: 0.35rem 0.4rem !important;
+	border-radius: 0.75rem !important;
+}
+.item-multiselect .custom-select__value-container {
+	max-height: 9.5rem;
+	overflow-y: auto;
+	gap: 0.25rem;
+	padding-top: 0.15rem !important;
+	padding-bottom: 0.15rem !important;
+}
+.item-multiselect .custom-select__input-container,
+.item-multiselect .custom-select__input {
+	min-width: 8rem !important;
+}
+.item-multiselect .custom-select__menu-list {
+	max-height: 20rem !important;
+}
+.item-multiselect .custom-select__option {
+	padding: 0.45rem 0.5rem !important;
+}

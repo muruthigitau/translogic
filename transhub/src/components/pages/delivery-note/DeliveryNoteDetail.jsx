@@ -21,7 +21,6 @@ import DocumentActivity from "@/components/form/DocumentActivity";
 import RightSidebar from "@/components/form/RightSidebar";
 import {
   docStatusLabel,
-  money,
   shortDate,
   statusTone,
 } from "@/components/pages/common/constants";
@@ -59,7 +58,6 @@ const linesFromDocument = (doc) =>
     item_name: row.item_name,
     description: row.description || "",
     qty: Number(row.qty || 0),
-    rate: Number(row.rate || 0),
     item_status: row.item_status,
     destination: row.destination,
     source_doctype: row.against_sales_invoice
@@ -109,9 +107,6 @@ const DeliveryNoteDetail = () => {
 
   const readOnly = Boolean(doc?.docstatus);
   const dirty = Boolean(savedSnapshot) && snapshot(fields, lines) !== savedSnapshot;
-  const canEditStructure = !doc?.name;
-  const currency =
-    doc?.fields?.currency || sources.find((row) => row.name === sourceName)?.currency;
 
 
   const applyResponse = (response) => {
@@ -214,8 +209,8 @@ const DeliveryNoteDetail = () => {
       return { ...current, [key]: value };
     });
 
-  const total = useMemo(
-    () => lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.rate || 0), 0),
+  const totalQty = useMemo(
+    () => lines.reduce((sum, line) => sum + Number(line.qty || 0), 0),
     [lines],
   );
 
@@ -271,7 +266,6 @@ const DeliveryNoteDetail = () => {
       row_name: line.row_name,
       crossborder_item: line.crossborder_item,
       qty: Number(line.qty || 0),
-      rate: Number(line.rate || 0),
       description: line.description,
       source_doctype: line.source_doctype,
       source_name: line.source_name,
@@ -344,6 +338,10 @@ const DeliveryNoteDetail = () => {
       await reloadDesk?.();
     } catch (error) {
       notify.error(error);
+    } finally {
+      setBusy("");
+    }
+  };
 
   const submit = async () => {
     if (!doc?.name) return;
@@ -435,12 +433,6 @@ const DeliveryNoteDetail = () => {
       notify.error(error);
     }
   };
-
-    } finally {
-      setBusy("");
-    }
-  };
-
 
   if (loading) return <Spinner label="Loading Delivery Note" />;
 
@@ -580,14 +572,10 @@ const DeliveryNoteDetail = () => {
         <Card
           icon={ListOrdered}
           title="Items for collection"
-          description={
-            canEditStructure
-              ? "Pull items from an invoice or order, or add the ones waiting at the collection point."
-              : "Quantities and rates stay editable while the delivery note is a draft."
-          }
+          description="Pull items from an invoice or order, add the ones waiting at the collection point, or remove a line — all while this note is a draft."
           actions={
             <Badge tone="slate">
-              {shortDate(fields.posting_date)} · {money(total, currency)}
+              {shortDate(fields.posting_date)} · qty {totalQty}
             </Badge>
           }
         >
@@ -595,8 +583,6 @@ const DeliveryNoteDetail = () => {
             lines={lines}
             onChange={setLines}
             readOnly={readOnly}
-            structureLocked={!canEditStructure}
-            currency={currency}
             company={fields.company}
             customer={fields.customer}
             collectionPoint={fields.collection_point}

@@ -78,8 +78,11 @@ def get_delivery_bootstrap(company=None):
 
 
 @frappe.whitelist()
-def search_delivery_items(search="", customer=None, company=None, destination=None, limit=30):
-	"""Crossborder items that may be handed over for this customer/location."""
+def search_delivery_items(search="", customer=None, company=None, destination=None, limit=30, exclude=None):
+	"""Crossborder items that may be handed over for this customer/location.
+
+	``exclude`` drops items already on the delivery note.
+	"""
 	if not customer or not destination:
 		return []
 
@@ -90,6 +93,10 @@ def search_delivery_items(search="", customer=None, company=None, destination=No
 	}
 	if company and frappe.get_meta("Crossborder Item").has_field("company"):
 		filters["company"] = company
+
+	skip = [name for name in as_list(exclude) if isinstance(name, str) and name]
+	if skip:
+		filters["name"] = ("not in", skip)
 
 	or_filters = []
 	if search:
@@ -475,7 +482,7 @@ def get_delivery_note(name):
 
 @frappe.whitelist()
 def save_delivery_note(name, data):
-	"""Edit a draft delivery note (dates, remarks, row qty/rate/description)."""
+	"""Edit a draft delivery note: header, quantities, and add/remove items."""
 	doc = frappe.get_doc("Delivery Note", name)
 	require_permission("Delivery Note", "write", doc)
 	if doc.docstatus != 0:
@@ -486,27 +493,61 @@ def save_delivery_note(name, data):
 		if field in data:
 			doc.set(field, data.get(field) or None)
 
+	collection_point = data.get("collection_point")
 	rows = {row.name: row for row in doc.items}
+	kept = set()
+
 	for payload in as_list(data.get("items")):
 		payload = parse_json(payload, {})
-		row = rows.get(payload.get("row_name"))
-		if not row:
+		row_name = payload.get("row_name")
+
+		if row_name and row_name in rows:
+			row = rows[row_name]
+			kept.add(row_name)
+			_apply_qty(row, payload.get("qty"))
+			if payload.get("rate") is not None:
+				row.rate = max(flt(payload.get("rate")), 0)
+			if payload.get("description") is not None:
+				row.description = payload.get("description")
 			continue
-		if payload.get("qty") is not None:
-			qty = flt(payload.get("qty"))
-			if qty <= 0:
-				frappe.throw(
-					_("Row #{0}: quantity must be greater than zero").format(row.idx),
-					frappe.ValidationError,
-				)
-			row.qty = qty
-		if payload.get("rate") is not None:
-			row.rate = max(flt(payload.get("rate")), 0)
-		if payload.get("description") is not None:
-			row.description = payload.get("description")
+
+		xbi_name = payload.get("crossborder_item")
+		if not xbi_name:
+			continue
+
+		xbi = _get_item(xbi_name)
+		qty = flt(payload.get("qty"))
+		if qty <= 0:
+			frappe.throw(
+				_("{0}: quantity must be greater than zero").format(frappe.bold(xbi_name)),
+				frappe.ValidationError,
+			)
+		_validate_items([(xbi, payload, qty)], doc.customer, doc.company, collection_point)
+		assert_not_reused("Delivery Note", [xbi_name], exclude=("Delivery Note", doc.name))
+		doc.append("items", _build_row(xbi, payload, doc.company, qty))
+
+	# Anything the caller did not send back is treated as removed.
+	for row_name, row in rows.items():
+		if row_name not in kept:
+			doc.remove(row)
+
+	if not doc.get("items"):
+		frappe.throw(_("Add at least one crossborder item"), frappe.ValidationError)
 
 	doc.save()
 	return get_delivery_note(name)
+
+
+def _apply_qty(row, value):
+	if value is None:
+		return
+	qty = flt(value)
+	if qty <= 0:
+		frappe.throw(
+			_("Row #{0}: quantity must be greater than zero").format(row.idx),
+			frappe.ValidationError,
+		)
+	row.qty = qty
 
 
 @frappe.whitelist()
