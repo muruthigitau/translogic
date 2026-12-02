@@ -4,7 +4,13 @@ import { useUser } from "@/contexts/UserContext";
 import { Modal } from "@/components/pages/common/ui";
 import { faSignOutAlt, faUserShield } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Building2, ChevronDown, LogOut, UserCog } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  LogOut,
+  Settings2,
+  UserCog,
+} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RemindersIcon from "./RemindersIcon";
@@ -33,56 +39,55 @@ const UserMenu = ({ isCollapsed, onLogoutClick }) => {
     navigate(`/app/User/${encodeURIComponent(userData.username)}`);
   };
 
-  const tooltipContent = (
-    <div className="flex flex-col gap-1.5 p-1 max-w-[220px]">
-      <div className="flex items-center gap-2 border-b border-slate-100/10 pb-1.5">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/20 font-bold text-xs">
-          {getInitials()}
-        </div>
-        <div className="flex flex-col min-w-0">
-          <span className="font-bold text-xs truncate">
-            {userData.full_name || userData.username}
-          </span>
-          <span className="text-[10px] text-slate-100 truncate">
-            {userData.email}
-          </span>
-        </div>
-      </div>
-      {userData.role_profile_name && (
-        <div className="flex items-center gap-1.5 text-[10px] text-purple-200 font-medium bg-purple-500/10 px-1.5 py-0.5 rounded">
-          <FontAwesomeIcon icon={faUserShield} className="text-[9px]" />
-          <span className="truncate">{userData.role_profile_name}</span>
-        </div>
-      )}
-    </div>
-  );
+  const actionChip =
+    "flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200/70 bg-white px-1.5 text-[10px] font-semibold text-slate-500 transition-colors hover:border-purple-200 hover:bg-purple-50/40 hover:text-purple-700";
 
   return (
     <>
-      <div
-        className={`flex items-center justify-between bg-gradient-to-b from-slate-50 to-white border border-slate-100 p-2 rounded-2xl w-full gap-2 shadow-sm transition-all duration-300 ${
-          isCollapsed ? "flex-col p-2" : "flex-row"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          title="Account & defaults"
-          className={`group flex items-center gap-2.5 overflow-hidden text-left ${
-            isCollapsed ? "w-full justify-center" : "flex-1"
-          }`}
-        >
-          <CustomTooltip
-            content={tooltipContent}
-            isCollapsed={isCollapsed}
-            forceShow={true}
+      {isCollapsed ? (
+        <div className="flex w-full flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            title="Account & defaults"
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-violet-600 text-xs font-bold text-white shadow-sm transition-transform duration-300 hover:scale-105"
           >
-            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl overflow-hidden bg-gradient-to-br from-purple-600 via-indigo-600 to-violet-600 text-white font-bold text-xs shadow-sm border border-purple-200/20 transition-all duration-300 hover:scale-105 hover:shadow-md hover:shadow-purple-500/10">
+            {userData.user_image ? (
+              <img
+                src={userData.user_image}
+                alt={userData.full_name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              getInitials()
+            )}
+          </button>
+
+          <RemindersIcon isCollapsed />
+
+          <CustomTooltip content="Sign Out" isCollapsed forceShow>
+            <button
+              onClick={onLogoutClick}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/60 bg-white text-slate-400 shadow-sm transition-colors hover:border-rose-200 hover:bg-rose-50/40 hover:text-rose-600"
+            >
+              <FontAwesomeIcon icon={faSignOutAlt} className="text-sm" />
+            </button>
+          </CustomTooltip>
+        </div>
+      ) : (
+        <div className="w-full rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-2.5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            title={userData.full_name || userData.username}
+            className="group flex w-full items-start gap-2.5 text-left"
+          >
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-purple-200/20 bg-gradient-to-br from-purple-600 via-indigo-600 to-violet-600 text-xs font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
               {userData.user_image ? (
                 <img
                   src={userData.user_image}
                   alt={userData.full_name}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                  className="h-full w-full object-cover"
                   onError={(event) => {
                     event.target.onerror = null;
                     event.target.style.display = "none";
@@ -92,47 +97,53 @@ const UserMenu = ({ isCollapsed, onLogoutClick }) => {
               <span
                 className={
                   userData.user_image
-                    ? "absolute inset-0 flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-600 -z-10"
+                    ? "absolute inset-0 -z-10 flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-600"
                     : ""
                 }
               >
                 {getInitials()}
               </span>
             </span>
-          </CustomTooltip>
 
-          {!isCollapsed && (
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-xs font-bold leading-tight tracking-tight text-slate-800">
+              <span className="line-clamp-2 break-words text-xs font-bold leading-snug tracking-tight text-slate-800">
                 {userData.full_name || userData.username}
               </span>
-              <span className="mt-0.5 flex items-center gap-1 truncate text-[10px] font-medium leading-normal text-slate-400">
-                <Building2 size={10} className="shrink-0" />
-                {company || userData.email}
+              <span className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
+                {userData.email}
               </span>
             </span>
-          )}
-        </button>
+          </button>
 
-        <div
-          className={`flex items-center gap-1.5 ${isCollapsed ? "flex-col mt-2 w-full" : ""}`}
-        >
-          <RemindersIcon isCollapsed={isCollapsed} />
-
-          <CustomTooltip
-            content="Sign Out"
-            isCollapsed={isCollapsed}
-            forceShow={true}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            title={`Working company: ${company || "not set"}`}
+            className="mt-2 flex w-full items-center gap-1.5 rounded-lg bg-purple-50/70 px-2 py-1 text-[10px] font-semibold text-purple-700 transition-colors hover:bg-purple-100"
           >
-            <button
-              onClick={onLogoutClick}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-400 border border-slate-200/60 shadow-sm transition-all duration-200 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/40 hover:shadow"
-            >
-              <FontAwesomeIcon icon={faSignOutAlt} className="text-sm" />
+            <Building2 size={11} className="shrink-0" />
+            <span className="truncate">{company || "No company"}</span>
+          </button>
+
+          <div className="mt-2 grid grid-cols-3 gap-1 border-t border-slate-100 pt-2">
+            <button type="button" onClick={() => setOpen(true)} className={actionChip}>
+              <Settings2 size={13} className="shrink-0" />
+              <span className="truncate">Account</span>
             </button>
-          </CustomTooltip>
+
+            <RemindersIcon variant="bar" />
+
+            <button
+              type="button"
+              onClick={onLogoutClick}
+              className={`${actionChip} hover:border-rose-200 hover:bg-rose-50/40 hover:text-rose-600`}
+            >
+              <FontAwesomeIcon icon={faSignOutAlt} className="text-[11px]" />
+              <span className="truncate">Out</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <Modal
         open={open}

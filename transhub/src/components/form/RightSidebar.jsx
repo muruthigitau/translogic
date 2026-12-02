@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import AssignmentModal from "./AssignmentModal";
 import DocumentHeader from "./DocumentHeader";
 import FileUploadSection from "./FileUploadSection";
+import ImageFieldSection from "./ImageFieldSection";
 import ShareModal from "./ShareModal";
 import TagSection from "./TagSection";
 
@@ -47,6 +48,9 @@ const RightSidebar = ({ reloadData }) => {
 
   const imageUrl = getImageFieldValue();
   const hasImageField = !!configData?.image_field;
+  const imageFieldLabel =
+    configData?.fields?.find((field) => field.fieldname === configData.image_field)?.label ||
+    "Image";
 
   useEffect(() => {
     if (!data) return;
@@ -140,19 +144,16 @@ const RightSidebar = ({ reloadData }) => {
       />
 
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6 custom-scrollbar text-xs">
-        {hasImageField && imageUrl && (
-          <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-hidden flex-shrink-0">
-            <div className="p-4 flex justify-center items-center min-h-[200px]">
-              <img
-                src={imageUrl}
-                alt="Document Visual asset"
-                className="max-w-full max-h-64 object-contain rounded-xl shadow-xs border border-purple-50"
-                onError={(e) => {
-                  e.target.style.display = "none";
-                }}
-              />
-            </div>
-          </div>
+        {hasImageField && (
+          <ImageFieldSection
+            doctype={currentDoctype}
+            name={currentName}
+            fieldname={configData.image_field}
+            label={imageFieldLabel}
+            imageUrl={imageUrl}
+            canEdit={data?.docs?.[0]?.docstatus !== 2}
+            reloadData={reloadData}
+          />
         )}
 
         <div className="border border-purple-100/60 p-3 rounded-2xl space-y-3 bg-white">
