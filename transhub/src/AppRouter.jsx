@@ -13,8 +13,12 @@ import ItemDetail from "./components/pages/item/ItemDetail";
 import ItemList from "./components/pages/item/ItemList";
 import QuotationDetail from "./components/pages/quotation/QuotationDetail";
 import QuotationList from "./components/pages/quotation/QuotationList";
+import SalesInvoiceDetail from "./components/pages/sales-invoice/SalesInvoiceDetail";
+import SalesInvoiceList from "./components/pages/sales-invoice/SalesInvoiceList";
 import SalesOrderDetail from "./components/pages/sales-order/SalesOrderDetail";
 import SalesOrderList from "./components/pages/sales-order/SalesOrderList";
+import PaymentEntryDetail from "./components/pages/payment-entry/PaymentEntryDetail";
+import PaymentEntryList from "./components/pages/payment-entry/PaymentEntryList";
 import CrossborderSupplierDetail from "./components/pages/supplier/CrossborderSupplierDetail";
 import CrossborderSupplierList from "./components/pages/supplier/CrossborderSupplierList";
 import AppDashboard from "./components/workspace/AppDashboard";
@@ -54,6 +58,10 @@ const AppRouter = () => {
           <Route path="/quotation/:id" element={<QuotationDetail />} />
           <Route path="/sales-order" element={<SalesOrderList />} />
           <Route path="/sales-order/:id" element={<SalesOrderDetail />} />
+          <Route path="/sales-invoice" element={<SalesInvoiceList />} />
+          <Route path="/sales-invoice/:id" element={<SalesInvoiceDetail />} />
+          <Route path="/payment-entry" element={<PaymentEntryList />} />
+          <Route path="/payment-entry/:id" element={<PaymentEntryDetail />} />
 
           <Route path="/app/:doctype" element={<AppList />} />
           <Route path="/app/:doctype/:id" element={<AppDetail />} />

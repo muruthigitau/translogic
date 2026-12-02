@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Save } from "lucide-react";
-import { toast } from "react-toastify";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import { Badge, Button, Spinner } from "@/components/pages/common/ui";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
 import DocumentActivity from "@/components/form/DocumentActivity";
 import RightSidebar from "@/components/form/RightSidebar";
+import { useNavbar } from "@/contexts/NavbarContext";
 import PartyActions from "./PartyActions";
 import PartyForm from "./PartyForm";
 import PartyRelated from "./PartyRelated";
 import { getPartyConfig } from "./partyConfig";
+import { notify } from "@/utils/notify";
 
 const PartyDetailPage = ({ configKey }) => {
   const config = getPartyConfig(configKey);
@@ -28,6 +29,17 @@ const PartyDetailPage = ({ configKey }) => {
   const [reloadKey, setReloadKey] = useState(0);
 
   const { reloadDesk } = useDeskDocument(config.partyType, data?.name);
+  const { updateDashboardText, updatePageInfo } = useNavbar();
+
+  useEffect(() => {
+    updateDashboardText(config.title);
+    updatePageInfo({ text: config.title, link: config.basePath });
+  }, [
+    config.title,
+    config.basePath,
+    updateDashboardText,
+    updatePageInfo,
+  ]);
 
   const reloadAll = async () => {
     if (reloadDesk) await reloadDesk();
@@ -37,7 +49,7 @@ const PartyDetailPage = ({ configKey }) => {
   useEffect(() => {
     callGet(API.party.bootstrap)
       .then(setBootstrap)
-      .catch((error) => toast.error(error.message));
+      .catch((error) => notify.error(error.message));
   }, []);
 
   useEffect(() => {
@@ -53,7 +65,7 @@ const PartyDetailPage = ({ configKey }) => {
       })
       .catch((error) => {
         if (!mounted) return;
-        toast.error(error.message);
+        notify.error(error.message);
         navigate(config.basePath);
       })
       .finally(() => mounted && setLoading(false));
@@ -71,7 +83,7 @@ const PartyDetailPage = ({ configKey }) => {
         data: JSON.stringify(payload),
       });
       setData(response);
-      toast.success(`${config.title} saved`);
+      notify.success(`${config.title} saved`);
       if (!data?.name) {
         navigate(`${config.basePath}/${encodeURIComponent(response.name)}`, {
           replace: true,
@@ -79,7 +91,7 @@ const PartyDetailPage = ({ configKey }) => {
       }
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setSaving(false);
     }

@@ -146,3 +146,21 @@ def get_link_options(doctype, search="", limit=100, filters=None):
 		limit=min(max(cint(limit) or 100, 1), 500),
 	)
 	return [row.name for row in rows]
+
+
+def default_company():
+	"""Session/global default company, falling back to the first company."""
+	return (
+		frappe.defaults.get_user_default("Company")
+		or frappe.defaults.get_global_default("company")
+		or frappe.db.get_value("Company", {}, "name")
+	)
+
+
+def default_currency(company=None):
+	"""Company currency, falling back to the global default."""
+	if company:
+		currency = frappe.db.get_value("Company", company, "default_currency")
+		if currency:
+			return currency
+	return frappe.defaults.get_global_default("currency")

@@ -9,7 +9,14 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
-from translogic.api.utils import doc_meta, list_records, parse_json, require_permission
+from translogic.api.settings import get_all_company_defaults, get_company_defaults
+from translogic.api.utils import (
+	default_company,
+	doc_meta,
+	list_records,
+	parse_json,
+	require_permission,
+)
 
 STATUS_OPTIONS = [
 	"New",
@@ -23,6 +30,7 @@ STATUS_OPTIONS = [
 
 ITEM_FIELDS = [
 	"naming_series",
+	"company",
 	"item_name",
 	"item_group",
 	"weight",
@@ -45,13 +53,18 @@ ITEM_FIELDS = [
 
 
 @frappe.whitelist()
-def get_item_bootstrap():
+def get_item_bootstrap(company=None):
 	"""Dropdown options for the crossborder item page."""
 	meta = frappe.get_meta("Crossborder Item")
 	naming_series = meta.get_field("naming_series")
+	company = company or default_company()
 	return {
 		"statuses": STATUS_OPTIONS,
 		"conditions": ["New", "Used", "Mixed"],
+		"companies": frappe.get_all("Company", pluck="name", order_by="name asc"),
+		"company": company,
+		"company_defaults": get_all_company_defaults(),
+		"defaults": get_company_defaults(company),
 		"item_groups": frappe.get_all(
 			"Item Group", filters={"is_group": 0}, pluck="name", order_by="name asc"
 		),
@@ -67,12 +80,15 @@ def list_items(
 	customer=None,
 	crossborder_supplier=None,
 	item_group=None,
+	company=None,
 	updated_from=None,
 	updated_to=None,
 	start=0,
 	page_length=24,
 ):
 	filters = []
+	if company:
+		filters.append(["company", "=", company])
 	if status:
 		filters.append(["status", "=", status])
 	if customer:
@@ -90,6 +106,7 @@ def list_items(
 		"Crossborder Item",
 		fields=[
 			"item_name",
+			"company",
 			"item_group",
 			"customer",
 			"customer_name",
@@ -121,10 +138,13 @@ def list_items(
 @frappe.whitelist()
 def get_item(name=None):
 	if not name:
+		company = default_company()
+		defaults = get_company_defaults(company)
 		return {
 			"name": None,
 			"fields": {
 				"naming_series": "ML.#####",
+				"company": company,
 				"item_name": "",
 				"item_group": None,
 				"weight": "",
@@ -134,8 +154,8 @@ def get_item(name=None):
 				"status": "New",
 				"price": 0,
 				"quantity": 1,
-				"received_at": None,
-				"destination": None,
+				"received_at": defaults.get("received_at"),
+				"destination": defaults.get("destination"),
 				"item_condition": "New",
 				"paid": 0,
 				"exclude_in_inventory_list": 0,
@@ -179,6 +199,13 @@ def save_item(data, name=None):
 
 	if not doc.get("naming_series"):
 		doc.naming_series = "ML.#####"
+	if not doc.get("company"):
+		doc.company = default_company()
+	defaults = get_company_defaults(doc.get("company"))
+	if not doc.get("received_at"):
+		doc.received_at = defaults.get("received_at")
+	if not doc.get("destination"):
+		doc.destination = defaults.get("destination")
 	if not doc.get("item_group"):
 		doc.item_group = default_item_group()
 	if not doc.get("item_condition"):
@@ -197,7 +224,11 @@ def save_item(data, name=None):
 
 
 def _validate_item_links(doc):
-	"""Customer is mandatory; the Crossborder Supplier link is independent."""
+	"""Customer must exist; the Crossborder Supplier link is independent.
+
+	Company and the two locations are enforced by the doctype controller and the
+	doctype's mandatory flags.
+	"""
 	if not doc.get("customer"):
 		frappe.throw(_("Customer is required"), frappe.ValidationError)
 	if not frappe.db.exists("Customer", doc.get("customer")):
@@ -208,7 +239,10 @@ def _validate_item_links(doc):
 
 	supplier = doc.get("crossborder_supplier")
 	if supplier and not frappe.db.exists("Crossborder Supplier", supplier):
-		frappe.throw(_("Crossborder Supplier {0} does not exist").format(supplier), frappe.ValidationError)
+		frappe.throw(
+			_("Crossborder Supplier {0} does not exist").format(supplier),
+			frappe.ValidationError,
+		)
 
 
 @frappe.whitelist()
@@ -229,30 +263,58 @@ def delete_item(name):
 	return {"deleted": name}
 
 
+# Sales documents reference an item from their item rows; the same child-table
+# links power the doctype's connections dashboard.
+RELATED_DOCUMENTS = (
+	("Quotation", "Quotation Item", "transaction_date", "/quotation"),
+	("Sales Order", "Sales Order Item", "transaction_date", "/sales-order"),
+	("Sales Invoice", "Sales Invoice Item", "posting_date", "/sales-invoice"),
+	("Delivery Note", "Delivery Note Item", "posting_date", "/app/Delivery Note"),
+)
+
+
 @frappe.whitelist()
 def get_item_related(name):
 	doc = frappe.get_doc("Crossborder Item", name)
 	require_permission("Crossborder Item", "read", doc)
 	related = []
 
-	if doc.get("quotation") and frappe.db.exists("Quotation", doc.quotation):
-		row = frappe.db.get_value(
-			"Quotation",
-			doc.quotation,
-			["name", "transaction_date", "grand_total", "currency", "status"],
-			as_dict=True,
+	for doctype, child_doctype, date_field, route in RELATED_DOCUMENTS:
+		if not frappe.get_meta(child_doctype).has_field("crossborder_item"):
+			continue
+		parents = frappe.get_all(
+			child_doctype,
+			filters={
+				"crossborder_item": name,
+				"parenttype": doctype,
+				"docstatus": ("<", 2),
+			},
+			pluck="parent",
+			distinct=True,
 		)
-		related.append(dict(row, doctype="Quotation", route="/quotation") if row else None)
-	if doc.get("sales_order") and frappe.db.exists("Sales Order", doc.sales_order):
-		row = frappe.db.get_value(
-			"Sales Order",
-			doc.sales_order,
-			["name", "transaction_date", "grand_total", "currency", "status"],
-			as_dict=True,
-		)
-		related.append(dict(row, doctype="Sales Order", route="/sales-order") if row else None)
+		if not parents:
+			continue
 
-	return [row for row in related if row]
+		rows = frappe.get_all(
+			doctype,
+			filters={"name": ("in", sorted(set(parents)))},
+			fields=["name", date_field, "grand_total", "currency", "status"],
+			order_by="modified desc",
+		)
+		for row in rows:
+			related.append(
+				{
+					"doctype": doctype,
+					"name": row.name,
+					"transaction_date": row.get(date_field),
+					"grand_total": row.grand_total,
+					"currency": row.currency,
+					"status": row.status,
+					"route": route,
+				}
+			)
+
+	return related
 
 
 def _neighbours(name):
@@ -276,11 +338,15 @@ def _neighbours(name):
 	}
 
 
-def create_item_from_trade_row(row, customer, crossborder_supplier=None):
+def create_item_from_trade_row(row, customer, crossborder_supplier=None, company=None):
 	"""Create a Crossborder Item from an inline trade-document row."""
 	row = parse_json(row, {})
+	company = company or row.get("company") or default_company()
+	defaults = get_company_defaults(company)
+
 	item = frappe.new_doc("Crossborder Item")
 	item.naming_series = "ML.#####"
+	item.company = company
 	item.item_name = row.get("item_name") or row.get("description") or _("Unnamed item")
 	item.item_group = row.get("item_group") or default_item_group()
 	item.weight = row.get("weight")
@@ -290,8 +356,8 @@ def create_item_from_trade_row(row, customer, crossborder_supplier=None):
 	item.status = row.get("status") or "New"
 	item.item_condition = row.get("item_condition") or "New"
 	item.description = row.get("description")
-	item.received_at = row.get("received_at")
-	item.destination = row.get("destination")
+	item.received_at = row.get("received_at") or defaults.get("received_at")
+	item.destination = row.get("destination") or defaults.get("destination")
 	item.paid = cint(row.get("paid"))
 
 	item.customer = customer

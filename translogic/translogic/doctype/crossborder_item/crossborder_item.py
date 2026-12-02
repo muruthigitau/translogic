@@ -4,8 +4,56 @@
 import frappe
 from frappe.model.document import Document
 
+from translogic.api.settings import get_company_defaults
+from translogic.api.utils import default_company
+
 
 class CrossborderItem(Document):
+	def validate(self):
+		self.set_company()
+		self.set_location_defaults()
+		self.validate_required_links()
+
+	def set_company(self):
+		"""Company is mandatory; fall back to the session/default company."""
+		if not self.company:
+			self.company = default_company()
+		if not self.company:
+			frappe.throw(
+				frappe._("No company is configured on this site. Create a Company first."),
+				frappe.ValidationError,
+			)
+
+	def set_location_defaults(self):
+		"""Pre-fill received at / destination from TransLogic Settings."""
+		if self.received_at and self.destination:
+			return
+		defaults = get_company_defaults(self.company)
+		self.received_at = self.received_at or defaults.get("received_at")
+		self.destination = self.destination or defaults.get("destination")
+
+	def validate_required_links(self):
+		"""Company and the two locations are mandatory and must exist."""
+		if not frappe.db.exists("Company", self.company):
+			frappe.throw(
+				frappe._("Company {0} does not exist").format(self.company),
+				frappe.ValidationError,
+			)
+		for fieldname, label in (("received_at", "Received At"), ("destination", "Destination")):
+			location = self.get(fieldname)
+			if not location:
+				frappe.throw(
+					frappe._(
+						"Set a default {0} location for {1} in TransLogic Settings, or pick one on this item."
+					).format(frappe._(label), frappe.bold(self.company)),
+					frappe.ValidationError,
+				)
+			if not frappe.db.exists("Location", location):
+				frappe.throw(
+					frappe._("{0} location {1} does not exist").format(frappe._(label), location),
+					frappe.ValidationError,
+				)
+
 	def after_insert(self):
 		try:
 			self.send_arrival_whatsapp_notification()

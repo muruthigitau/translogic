@@ -138,13 +138,21 @@ app_license = "agpl-3.0"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Quotation": {
+		"validate": "translogic.api.crossborder.validate_crossborder_items",
+	},
+	"Sales Order": {
+		"validate": "translogic.api.crossborder.validate_crossborder_items",
+	},
+	"Sales Invoice": {
+		"validate": "translogic.api.crossborder.validate_crossborder_items",
+	},
+	"Delivery Note": {
+		"validate": "translogic.api.crossborder.validate_crossborder_items",
+	},
+}
+
 
 # Scheduled Tasks
 # ---------------

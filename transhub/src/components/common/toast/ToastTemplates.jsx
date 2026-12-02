@@ -6,8 +6,9 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "react-toastify";
+import MessageBody from "./MessageBody";
 
-const baseStyle = "flex items-center text-slate-800";
+const baseStyle = "flex items-start text-slate-800";
 
 const ToastTemplates = {
   success: (message, title = "Success!", position = "bottom-right") =>
@@ -19,7 +20,7 @@ const ToastTemplates = {
         />
         <div>
           {/* <p className="font-semibold text-sm">{title}</p> */}
-          <p className="text-sm">{message}</p>
+          <MessageBody blocks={message} />
         </div>
       </div>,
       {
@@ -40,7 +41,7 @@ const ToastTemplates = {
         />
         <div>
           {/* <p className="font-semibold text-sm">{title}</p> */}
-          <p className="text-sm">{message}</p>
+          <MessageBody blocks={message} />
         </div>
       </div>,
       {
@@ -61,7 +62,7 @@ const ToastTemplates = {
         />
         <div>
           {/* <p className="font-semibold text-sm">{title}</p> */}
-          <p className="text-sm">{message}</p>
+          <MessageBody blocks={message} />
         </div>
       </div>,
       {
@@ -82,7 +83,7 @@ const ToastTemplates = {
         />
         <div>
           {/* <p className="font-semibold text-sm">{title}</p> */}
-          <p className="text-sm">{message}</p>
+          <MessageBody blocks={message} />
         </div>
       </div>,
       {

@@ -1,6 +1,7 @@
 import { FrappeProvider } from "frappe-react-sdk";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { HelmetProvider } from "react-helmet-async";
 import { BrowserRouter } from "react-router-dom";
 import AppRouter from "./AppRouter";
 import "./index.css";
@@ -25,14 +26,16 @@ if (!rootElement) {
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <BrowserRouter basename="/transhub">
-      <FrappeProvider
-        url={getFrappeUrl()}
-        siteName={getSiteName()}
-        enableSocket={false}
-      >
-        <AppRouter />
-      </FrappeProvider>
-    </BrowserRouter>
+    <HelmetProvider>
+      <BrowserRouter basename="/transhub">
+        <FrappeProvider
+          url={getFrappeUrl()}
+          siteName={getSiteName()}
+          enableSocket={false}
+        >
+          <AppRouter />
+        </FrappeProvider>
+      </BrowserRouter>
+    </HelmetProvider>
   </React.StrictMode>,
 );

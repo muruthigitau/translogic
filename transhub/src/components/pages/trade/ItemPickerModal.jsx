@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { toast } from "react-toastify";
 import { API, callGet } from "@/components/pages/common/api";
 import {
   Badge,
@@ -12,29 +11,41 @@ import {
   TextInput,
 } from "@/components/pages/common/ui";
 import { money, statusTone } from "@/components/pages/common/constants";
+import { notify } from "@/utils/notify";
 
-const ItemPickerModal = ({ open, onClose, onSelect }) => {
+const ItemPickerModal = ({ open, onClose, onSelect, company, customer }) => {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("New");
   const [rows, setRows] = useState([]);
   const [selected, setSelected] = useState({});
   const [loading, setLoading] = useState(false);
+  const ready = Boolean(company && customer);
 
   useEffect(() => {
     if (!open) return undefined;
+    if (!ready) {
+      setRows([]);
+      return undefined;
+    }
     let mounted = true;
     setLoading(true);
     const timer = setTimeout(() => {
-      callGet(API.trade.searchItems, { search, status, limit: 50 })
+      callGet(API.trade.searchItems, {
+        search,
+        status,
+        limit: 50,
+        company,
+        customer,
+      })
         .then((response) => mounted && setRows(response || []))
-        .catch((error) => mounted && toast.error(error.message))
+        .catch((error) => mounted && notify.error(error.message))
         .finally(() => mounted && setLoading(false));
     }, 200);
     return () => {
       mounted = false;
       clearTimeout(timer);
     };
-  }, [open, search, status]);
+  }, [open, search, status, company, customer, ready]);
 
   useEffect(() => {
     if (!open) setSelected({});
@@ -95,7 +106,11 @@ const ItemPickerModal = ({ open, onClose, onSelect }) => {
         />
       </div>
 
-      {loading ? (
+      {!ready ? (
+        <div className="rounded-xl border border-dashed border-amber-200 bg-amber-50/60 px-3 py-6 text-center text-xs text-amber-700">
+          Select a company and a customer first — only their crossborder items can be added.
+        </div>
+      ) : loading ? (
         <Spinner label="Searching items" />
       ) : (
         <div className="max-h-[55vh] overflow-y-auto rounded-xl border border-slate-100">

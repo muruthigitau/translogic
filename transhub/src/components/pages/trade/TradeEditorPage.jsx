@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Copy, FileText, ListOrdered, Plus, Printer, Save, Send, Trash2, XCircle } from "lucide-react";
-import { toast } from "react-toastify";
 import { useNavbar } from "@/contexts/NavbarContext";
+import { useModal } from "@/contexts/ModalContext";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -16,14 +16,31 @@ import DocumentActivity from "@/components/form/DocumentActivity";
 import RightSidebar from "@/components/form/RightSidebar";
 import { docStatusLabel, statusTone } from "@/components/pages/common/constants";
 import TradeHeader from "./TradeHeader";
+import ConvertModal from "./ConvertModal";
 import TradeLines, {
   linesFromDocument,
   linesToServer,
 } from "./TradeLines";
+import { notify } from "@/utils/notify";
 
 const BASE_PATHS = {
   Quotation: "/quotation",
   "Sales Order": "/sales-order",
+};
+
+// Where to send the user once a converted document has been created.
+const DETAIL_PATHS = {
+  "Sales Order": (name) => `/sales-order/${encodeURIComponent(name)}`,
+  "Sales Invoice": (name) => `/sales-invoice/${encodeURIComponent(name)}`,
+  "Delivery Note": (name) => `/app/Delivery Note/${encodeURIComponent(name)}`,
+};
+
+const NEXT_DOCUMENTS = {
+  Quotation: [{ doctype: "Sales Order", label: "Convert to Sales Order" }],
+  "Sales Order": [
+    { doctype: "Sales Invoice", label: "Create Sales Invoice" },
+    { doctype: "Delivery Note", label: "Create Delivery Note" },
+  ],
 };
 
 const fieldsFromDocument = (doc, bootstrap) => {
@@ -59,6 +76,7 @@ const TradeEditorPage = ({ doctype }) => {
   const navigate = useNavigate();
   const isNew = !id || id === "new";
   const { updateDashboardText, updatePageInfo } = useNavbar();
+  const { confirm } = useModal();
 
   const [bootstrap, setBootstrap] = useState(null);
   const [doc, setDoc] = useState(null);
@@ -70,6 +88,7 @@ const TradeEditorPage = ({ doctype }) => {
   const [savedSnapshot, setSavedSnapshot] = useState("");
   const [tab, setTab] = useState("details");
   const [reloadKey, setReloadKey] = useState(0);
+  const [convertTarget, setConvertTarget] = useState("");
 
   const { reloadDesk } = useDeskDocument(doctype, doc?.name);
 
@@ -97,7 +116,7 @@ const TradeEditorPage = ({ doctype }) => {
           });
         }
       })
-      .catch((error) => toast.error(error.message));
+      .catch((error) => notify.error(error.message));
   }, [doctype, basePath, isNew, updateDashboardText, updatePageInfo]);
 
   useEffect(() => {
@@ -116,7 +135,7 @@ const TradeEditorPage = ({ doctype }) => {
       })
       .catch((error) => {
         if (!mounted) return;
-        toast.error(error.message);
+        notify.error(error.message);
         navigate(basePath);
       })
       .finally(() => mounted && setLoading(false));
@@ -139,19 +158,23 @@ const TradeEditorPage = ({ doctype }) => {
   };
 
   const save = async () => {
+    if (!fields.company) {
+      notify.error("Select a company first");
+      return;
+    }
     if (!fields.customer) {
-      toast.error("Select a customer first");
+      notify.error("Select a customer first");
       return;
     }
     if (!lines.length) {
-      toast.error("Add at least one crossborder item");
+      notify.error("Add at least one crossborder item");
       return;
     }
     const invalid = lines.find(
       (line) => !line.crossborder_item && !String(line.item_name || "").trim(),
     );
     if (invalid) {
-      toast.error("Every row needs an item");
+      notify.error("Every row needs an item");
       return;
     }
 
@@ -163,13 +186,13 @@ const TradeEditorPage = ({ doctype }) => {
         data: JSON.stringify({ ...fields, items: linesToServer(lines) }),
       });
       applyResponse(response);
-      toast.success(`${doctype} saved`);
+      notify.success(`${doctype} saved`);
       if (!doc?.name) {
         navigate(`${basePath}/${encodeURIComponent(response.name)}`, { replace: true });
       }
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setSaving(false);
     }
@@ -184,19 +207,25 @@ const TradeEditorPage = ({ doctype }) => {
         name: doc.name,
       });
       applyResponse(response);
-      toast.success(`${doctype} submitted`);
+      notify.success(`${doctype} submitted`);
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setBusy("");
     }
   };
 
   const cancelDocument = async () => {
-    if (!doc?.name || !window.confirm(`Cancel ${doc.name}? This cannot be undone.`)) {
-      return;
-    }
+    if (!doc?.name) return;
+    const confirmed = await confirm({
+      title: `Cancel ${doctype}?`,
+      message: `${doc.name} will be cancelled. This cannot be undone.`,
+      tone: "danger",
+      confirmText: "Cancel document",
+      cancelText: "Keep it",
+    });
+    if (!confirmed) return;
     setBusy("cancel");
     try {
       const response = await callPost(API.trade.cancel, {
@@ -204,35 +233,51 @@ const TradeEditorPage = ({ doctype }) => {
         name: doc.name,
       });
       applyResponse(response);
-      toast.success(`${doctype} cancelled`);
+      notify.success(`${doctype} cancelled`);
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setBusy("");
     }
   };
 
   const remove = async () => {
-    if (!doc?.name || !window.confirm(`Delete ${doc.name}?`)) return;
+    if (!doc?.name) return;
+    const confirmed = await confirm({
+      title: `Delete ${doctype}?`,
+      message: `${doc.name} will be deleted permanently.`,
+      tone: "danger",
+      confirmText: "Delete",
+    });
+    if (!confirmed) return;
     try {
       await callPost(API.trade.remove, { doctype, name: doc.name });
-      toast.success(`${doctype} deleted`);
+      notify.success(`${doctype} deleted`);
       navigate(basePath);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     }
   };
 
-  const convert = async () => {
+  const convert = async (targetDoctype) => {
     if (!doc?.name) return;
-    try {
-      const response = await callPost(API.trade.convert, { quotation: doc.name });
-      toast.success(`Sales Order ${response.name} created`);
-      navigate(`/sales-order/${encodeURIComponent(response.name)}`);
-    } catch (error) {
-      toast.error(error.message);
+    if (doctype === "Quotation" && doc.docstatus === 0) {
+      const confirmed = await confirm({
+        title: "Submit the quotation first?",
+        message: `${doc.name} will be submitted before the ${targetDoctype} is created.`,
+        tone: "info",
+        confirmText: "Submit & continue",
+      });
+      if (!confirmed) return;
     }
+    setConvertTarget(targetDoctype);
+  };
+
+  const handleConverted = (result) => {
+    const buildPath = DETAIL_PATHS[result.doctype];
+    if (buildPath) navigate(buildPath(result.name));
+    else setReloadKey((key) => key + 1);
   };
 
   if (loading) return <Spinner label={`Loading ${doctype}`} />;
@@ -286,17 +331,28 @@ const TradeEditorPage = ({ doctype }) => {
           >
             Print
           </Button>
-          {doctype === "Quotation" ? (
+          {(NEXT_DOCUMENTS[doctype] || []).map((next) => (
             <Button
+              key={next.doctype}
               variant="secondary"
               size="sm"
               icon={Copy}
-              disabled={!doc?.name || doc?.docstatus === 2}
-              onClick={convert}
+              disabled={
+                !doc?.name ||
+                doc?.docstatus === 2 ||
+                Boolean(busy) ||
+                (doc?.docstatus === 0 && doctype !== "Quotation")
+              }
+              title={
+                doc?.docstatus === 0 && doctype !== "Quotation"
+                  ? `Submit the ${doctype} first`
+                  : `Create a ${next.doctype} from this ${doctype}`
+              }
+              onClick={() => convert(next.doctype)}
             >
-              Convert to order
+              {next.label}
             </Button>
-          ) : null}
+          ))}
           <Button
             variant="danger"
             size="sm"
@@ -384,9 +440,20 @@ const TradeEditorPage = ({ doctype }) => {
             onChange={setLines}
             readOnly={readOnly}
             currency={fields.currency}
+            company={fields.company}
+            customer={fields.customer}
           />
         </Card>
       )}
+
+      <ConvertModal
+        open={Boolean(convertTarget)}
+        onClose={() => setConvertTarget("")}
+        sourceDoctype={doctype}
+        sourceName={doc?.name}
+        targetDoctype={convertTarget}
+        onCreated={handleConverted}
+      />
     </DetailShell>
   );
 };

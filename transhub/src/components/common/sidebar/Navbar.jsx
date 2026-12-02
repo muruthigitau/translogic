@@ -3,6 +3,7 @@ import SidebarList from "@/components/common/sidebar/List";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useSidebar } from "@/contexts/SidebarContext";
 import useAppLogo from "@/hooks/useAppLogo";
+import useBranding from "@/hooks/useBranding";
 import { fetchData } from "@/utils/Api";
 import {
   faAngleDoubleRight,
@@ -38,6 +39,7 @@ const Sidebar = () => {
   const { sidebarWidth, setSidebarWidth, sidebarHidden } = useSidebar();
   const { dashboardText, pageInfo } = useNavbar();
   const logoUrl = useAppLogo();
+  const { appName } = useBranding();
   const sidebarRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [sidebarLinks, setSidebarLinks] = useState([]);
@@ -118,7 +120,7 @@ const Sidebar = () => {
             <Link to="/">
               <img
                 src={logoUrl}
-                alt="Blox ERP Logo"
+                alt={appName ? `${appName} logo` : "App logo"}
                 className={`h-10 w-auto p-1 cursor-pointer transition-all ${
                   isCollapsed ? "max-w-[40px]" : ""
                 }`}

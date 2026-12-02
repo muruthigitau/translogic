@@ -10,9 +10,9 @@ import {
   Printer,
   Trash2,
 } from "lucide-react";
-import { toast } from "react-toastify";
 import { API, callPost } from "@/components/pages/common/api";
 import { Button, Modal } from "@/components/pages/common/ui";
+import { notify } from "@/utils/notify";
 
 const PartyActions = ({ config, data, onChanged, onDeleted }) => {
   const navigate = useNavigate();
@@ -45,11 +45,11 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
         party_type: config.partyType,
         name: record,
       });
-      toast.success(`Duplicated as ${result.name}`);
+      notify.success(`Duplicated as ${result.name}`);
       onChanged?.();
       go(result.name);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setBusy("");
     }
@@ -62,12 +62,12 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
         party_type: config.partyType,
         name: record,
       });
-      toast.success(`${config.title} deleted`);
+      notify.success(`${config.title} deleted`);
       setDeleteOpen(false);
       onDeleted?.();
       navigate(config.basePath);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setBusy("");
     }
@@ -83,11 +83,11 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
         subject,
         message,
       });
-      toast.success(`${result.channel} sent to ${result.recipient}`);
+      notify.success(`${result.channel} sent to ${result.recipient}`);
       setMessageOpen(false);
       setMessage("");
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setBusy("");
     }

@@ -43,16 +43,16 @@ const moduleCategories = [
   {
     label: "Sales",
     modules: [
-      { text: "Quotation", icon: faQuoteLeft, baseLink: "/app/Quotation" },
+      { text: "Quotation", icon: faQuoteLeft, baseLink: "/quotation" },
       {
         text: "Sales Order",
         icon: faFileInvoice,
-        baseLink: "/app/Sales Order",
+        baseLink: "/sales-order",
       },
       {
         text: "Sales Invoice",
         icon: faFileInvoice,
-        baseLink: "/app/Sales Invoice",
+        baseLink: "/sales-invoice",
       },
       {
         text: "Delivery Note",
@@ -62,7 +62,7 @@ const moduleCategories = [
       {
         text: "Payment Entry",
         icon: faMoneyBillTransfer,
-        baseLink: "/app/Payment Entry",
+        baseLink: "/payment-entry",
       },
     ],
   },

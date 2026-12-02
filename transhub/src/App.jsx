@@ -2,6 +2,7 @@ import DynamicHead from "@/components/common/DynamicHead";
 import Footer from "@/components/common/Footer";
 import Loader from "@/components/common/Loader";
 import ContextConfirmationModal from "@/components/common/modal/ContextModal";
+import MessageDialogHost from "@/components/common/modal/MessageDialogHost";
 import Sidebar from "@/components/common/sidebar/Sidebar";
 import AppProviders from "@/contexts/AppProviders";
 import useKeyEvents from "@/hooks/useKeyEvents";
@@ -71,6 +72,7 @@ function App() {
 
               <Loader />
               <ContextConfirmationModal />
+              <MessageDialogHost />
             </div>
 
             <Toaster

@@ -12,7 +12,11 @@
   "goods_in_transit_whatsapp_template",
   "goods_arrived_whatsapp_template",
   "goods_collected_whatsapp_template",
-  "notification_whatsapp_account"
+  "notification_whatsapp_account",
+  "crossborder_item_section",
+  "crossborder_item_defaults",
+  "location_section",
+  "location_defaults"
  ],
  "fields": [
   {
@@ -56,13 +60,37 @@
    "fieldtype": "Link",
    "label": "Notification WhatsApp Account",
    "options": "WhatsApp Account"
+  },
+  {
+   "fieldname": "crossborder_item_section",
+   "fieldtype": "Section Break",
+   "label": "Crossborder Item Defaults"
+  },
+  {
+   "description": "One row per company: the ERPNext Item used for its crossborder items",
+   "fieldname": "crossborder_item_defaults",
+   "fieldtype": "Table",
+   "label": "Default Item per Company",
+   "options": "Crossborder Item Company Default"
+  },
+  {
+   "fieldname": "location_section",
+   "fieldtype": "Section Break",
+   "label": "Location Defaults"
+  },
+  {
+   "description": "Applied to new crossborder items of the company",
+   "fieldname": "location_defaults",
+   "fieldtype": "Table",
+   "label": "Received At and Destination per Company",
+   "options": "Crossborder Item Location Default"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-08-08 13:46:22.393492",
+ "modified": "2026-12-02 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "TransLogic Settings",

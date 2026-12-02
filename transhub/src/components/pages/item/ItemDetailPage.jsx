@@ -1,7 +1,6 @@
 import { Boxes, FileText, QrCode, Save, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
@@ -20,6 +19,7 @@ import RightSidebar from "@/components/form/RightSidebar";
 import ItemActions from "./ItemActions";
 import ItemFields from "./ItemFields";
 import ItemParties from "./ItemParties";
+import { notify } from "@/utils/notify";
 
 const BASE = "/crossborder-item";
 
@@ -50,7 +50,7 @@ const ItemDetailPage = () => {
     updatePageInfo({ text: "Crossborder Item", link: BASE });
     callGet(API.item.bootstrap)
       .then(setBootstrap)
-      .catch((error) => toast.error(error.message));
+      .catch((error) => notify.error(error.message));
   }, [updateDashboardText, updatePageInfo]);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const ItemDetailPage = () => {
       })
       .catch((error) => {
         if (!mounted) return;
-        toast.error(error.message);
+        notify.error(error.message);
         navigate(BASE);
       })
       .finally(() => mounted && setLoading(false));
@@ -86,11 +86,21 @@ const ItemDetailPage = () => {
 
   const save = async () => {
     if (!String(fields.item_name || "").trim()) {
-      toast.error("Item name is required");
+      notify.error("Item name is required");
+      return;
+    }
+    if (!fields.company) {
+      notify.error("Company is required");
       return;
     }
     if (!fields.customer) {
-      toast.error("Customer is required");
+      notify.error("Customer is required");
+      return;
+    }
+    if (!fields.received_at || !fields.destination) {
+      notify.error(
+        `Set the default Received At and Destination locations for ${fields.company} in TransLogic Settings`,
+      );
       return;
     }
     setSaving(true);
@@ -101,13 +111,13 @@ const ItemDetailPage = () => {
       });
       setData(response);
       setFields(response.fields || {});
-      toast.success("Item saved");
+      notify.success("Item saved");
       if (!data?.name) {
         navigate(`${BASE}/${encodeURIComponent(response.name)}`, { replace: true });
       }
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     } finally {
       setSaving(false);
     }
@@ -124,9 +134,12 @@ const ItemDetailPage = () => {
       badges={
         <>
           <Badge tone={statusTone(fields.status)}>{fields.status || "New"}</Badge>
+          {fields.company ? <span>{fields.company}</span> : null}
           {fields.customer_name || fields.customer ? (
             <span>{fields.customer_name || fields.customer}</span>
           ) : null}
+          {fields.received_at ? <span>from {fields.received_at}</span> : null}
+          {fields.destination ? <span>to {fields.destination}</span> : null}
           {fields.weight ? <span>{fields.weight}</span> : null}
           {fields.packaging_type ? <span>{fields.packaging_type}</span> : null}
         </>
@@ -233,8 +246,8 @@ const ItemDetailPage = () => {
             }
             empty={
               <EmptyState
-                title="Not on a quotation or order yet"
-                description="Add this item to a quotation to see the document here."
+                title="Not linked to a sales document yet"
+                description="Quotations, orders, invoices and delivery notes that include this item appear here."
               />
             }
           />

@@ -9,8 +9,27 @@ import {
 const ItemFields = ({ fields, bootstrap, onChange }) => {
   const patch = (key, value) => onChange({ ...fields, [key]: value });
 
+  const patchCompany = (company) => {
+    const defaults = bootstrap?.company_defaults?.[company] || {};
+    onChange({
+      ...fields,
+      company,
+      received_at: defaults.received_at || fields.received_at || "",
+      destination: defaults.destination || fields.destination || "",
+    });
+  };
+
   return (
     <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <Field label="Company" required>
+        <Select
+          value={fields.company || ""}
+          options={bootstrap?.companies || []}
+          onChange={(event) => patchCompany(event.target.value)}
+        >
+          <option value="">—</option>
+        </Select>
+      </Field>
       <Field label="Item name" required className="lg:col-span-2">
         <TextInput
           value={fields.item_name || ""}
@@ -68,7 +87,7 @@ const ItemFields = ({ fields, bootstrap, onChange }) => {
           onChange={(event) => patch("price", event.target.value)}
         />
       </Field>
-      <Field label="Received at">
+      <Field label="Received at" required>
         <Select
           value={fields.received_at || ""}
           onChange={(event) => patch("received_at", event.target.value)}
@@ -81,7 +100,7 @@ const ItemFields = ({ fields, bootstrap, onChange }) => {
           ))}
         </Select>
       </Field>
-      <Field label="Destination">
+      <Field label="Destination" required>
         <Select
           value={fields.destination || ""}
           onChange={(event) => patch("destination", event.target.value)}

@@ -6,32 +6,25 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
 		/>
-		<title>{{ app_name }}</title>
+		<title>{{ page_title }}</title>
 		<meta
 			name="description"
-			content="Plan, manage, and track humanitarian assistance distributions. End-to-end workflows for voucher generation, hamper manufacturing, inventory management, and POS-based distributions."
+			content="{{ app_name }} - logistics and transportation management for fleet operations, freight movement, cross-border logistics and shipment tracking."
 		/>
-		<link rel="apple-touch-icon" sizes="180x180" href="{{ apple_touch_icon }}" />
-		<link rel="icon" type="image/png" href="{{ icon_96 }}" sizes="96x96" />
-		<link rel="icon" type="image/svg+xml" href="{{ favicon_svg }}" />
-		<link rel="shortcut icon" href="{{ favicon_ico }}" />
+		<link rel="apple-touch-icon" sizes="180x180" href="{{ favicon }}" />
+		<link rel="icon" type="image/png" href="{{ favicon }}" sizes="96x96" />
+		<link rel="icon" type="image/svg+xml" href="{{ favicon }}" />
+		<link rel="shortcut icon" href="{{ favicon }}" />
 		<meta name="msapplication-TileColor" content="#000000" />
 		<meta name="theme-color" content="#191919" />
-		<link rel="mask-icon" href="{{ mask_icon }}" color="#000000" />
-		<meta name="apple-itunes-app" content="app-id=6741682327, app-argument={{sitename}}" />
-		<link rel="manifest" href="/assets/nppos/nppos/manifest.json" />
+		<link rel="mask-icon" href="{{ favicon }}" color="#000000" />
+		<meta name="apple-itunes-app" content="app-id=6741682327, app-argument={{ sitename }}" />
 		<meta name="mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-title" content="NP-POS" />
-		<link rel="apple-touch-icon" href="/assets/translogic/favicon.png" />
-		<link rel="icon" type="image/png" sizes="192x192" href="/assets/translogic/favicon.png" />
-		<link rel="icon" type="image/png" sizes="512x512" href="/assets/translogic/favicon.png" />
-
-		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-title" content="{{ app_name }}" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-touch-fullscreen" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="screen-orientation" content="portrait" />
-		<meta name="mobile-web-app-capable" content="yes" />
 
 		<link
 			href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700"
@@ -45,17 +38,19 @@
 		<link href="/assets/translogic/transhub/css/nucleo-icons.css" rel="stylesheet" />
 		<link href="/assets/translogic/transhub/css/nucleo-svg.css" rel="stylesheet" />
 		<link href="/assets/translogic/transhub/css/soft-ui-dashboard-tailwind.css?v=1.0.5" rel="stylesheet" />
-		<script type="module" crossorigin src="/assets/translogic/transhub/assets/index-BjbKDrxB.js"></script>
-		<link rel="stylesheet" crossorigin href="/assets/translogic/transhub/assets/index-DzgpwrUi.css">
+		<script type="module" crossorigin src="/assets/translogic/transhub/assets/index-nlyhU4uw.js"></script>
+		<link rel="stylesheet" crossorigin href="/assets/translogic/transhub/assets/index-C316GdU4.css">
 	</head>
 
 	<body>
 		<div id="root" vaul-drawer-wrapper="true"></div>
 
 		<script>
-			window.csrf_token = '{{ csrf_token }}';
+			window.csrf_token = "{{ csrf_token }}";
 			if (!window.frappe) window.frappe = {};
 			window.app_name = "{{ app_name }}";
+			window.title_prefix = "{{ title_prefix }}";
+			window.app_logo = "{{ app_logo }}";
 
 			frappe.boot = JSON.parse({{ boot }});
 		</script>

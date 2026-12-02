@@ -3,6 +3,7 @@ import DoctypeListTable from "@/components/list/doctype/DoctypeListTable";
 const SEARCH_FIELDS = [
   "name",
   "item_name",
+  "company",
   "customer",
   "customer_name",
   "crossborder_supplier",

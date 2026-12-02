@@ -1,11 +1,11 @@
 import { useData } from "@/contexts/DataContext";
+import useBranding from "@/hooks/useBranding";
 import parse from "html-react-parser";
 import { Helmet } from "react-helmet-async";
 
 const DynamicHead = () => {
   const { websiteSettings } = useData();
-
-  if (!websiteSettings?.head_html) return null;
+  const { title } = useBranding();
 
   const options = {
     replace: (domNode) => {
@@ -15,9 +15,16 @@ const DynamicHead = () => {
     },
   };
 
-  const parsedElements = parse(websiteSettings.head_html, options);
+  const parsedElements = websiteSettings?.head_html
+    ? parse(websiteSettings.head_html, options)
+    : null;
 
-  return <Helmet>{parsedElements}</Helmet>;
+  return (
+    <Helmet>
+      <title>{title}</title>
+      {parsedElements}
+    </Helmet>
+  );
 };
 
 export default DynamicHead;

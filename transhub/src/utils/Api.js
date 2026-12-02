@@ -1,4 +1,4 @@
-import ToastTemplates from "@/components/common/toast/ToastTemplates";
+import { notify } from "@/utils/notify";
 
 const handle403Error = () => {
 	window.location.href = "/403";
@@ -160,6 +160,12 @@ const request = async ({ url, method = "GET", params, data }) => {
 		throw error;
 	}
 
+	// Frappe returns warnings (e.g. "over billing allowance") with HTTP 200.
+	// Surface them so the user sees the styled message instead of silence.
+	if (payload && payload._server_messages) {
+		notify.warning(extractErrorMessage(payload));
+	}
+
 	return payload && Object.prototype.hasOwnProperty.call(payload, "message")
 		? payload.message
 		: payload;
@@ -228,7 +234,7 @@ export const postData = async (formData = {}, endpoint) => {
 		};
 	} catch (error) {
 		if (error.httpStatus === 401) handle401Error();
-		ToastTemplates.error(error.message);
+		notify.error(error);
 		return {
 			error: error,
 			message: error.message,
@@ -249,7 +255,7 @@ export const updateData = async (formData = {}, endpoint) => {
 		};
 	} catch (error) {
 		if (error.httpStatus === 401) handle401Error();
-		ToastTemplates.error(error.message);
+		notify.error(error);
 		return {
 			error: error,
 			message: error.message,
@@ -287,7 +293,7 @@ export const updateData1 = async (formData = {}, endpoint) => {
 		} catch (error) {
 			if (error.httpStatus === 401) handle401Error();
 			if (error.httpStatus === 403) handle403Error();
-			ToastTemplates.error(error.message);
+			notify.error(error);
 			return {
 				error: error,
 				message: error.message,
@@ -309,7 +315,7 @@ export const deleteData = async (endpoint) => {
 		} catch (error) {
 			if (error.httpStatus === 401) handle401Error();
 			if (error.httpStatus === 403) handle403Error();
-			ToastTemplates.error(error.message);
+			notify.error(error);
 			return {
 				error: error,
 				message: error.message,
@@ -331,7 +337,7 @@ const handleApiRequest = async (endpoint, formData = {}) => {
 				data: response,
 			};
 		} catch (error) {
-			ToastTemplates.error(error.message);
+			notify.error(error);
 			return {
 				error: error,
 				message: error.message || "An error occurred",
@@ -405,7 +411,7 @@ export const uploadFile = async (file, folder, filename, isPrivate, options = {}
 		if (error.status === 401) {
 			handle401Error();
 		}
-		ToastTemplates.error(error.message);
+		notify.error(error);
 		return {
 			error: error,
 			message: error.message,

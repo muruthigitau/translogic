@@ -4,6 +4,7 @@ import { useNavbar } from "@/contexts/NavbarContext";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useUser } from "@/contexts/UserContext";
 import useAppLogo from "@/hooks/useAppLogo";
+import useBranding from "@/hooks/useBranding";
 import { fetchData } from "@/utils/Api";
 import {
   faAngleDoubleRight,
@@ -29,6 +30,7 @@ const Sidebar = () => {
   const { sidebarWidth, setSidebarWidth, sidebarHidden } = useSidebar();
   const { dashboardText, pageInfo } = useNavbar();
   const logoUrl = useAppLogo();
+  const { appName } = useBranding();
   const sidebarRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [sidebarLinks, setSidebarLinks] = useState([]);
@@ -108,7 +110,7 @@ const Sidebar = () => {
             <Link to="/" className="flex items-center justify-center w-full">
               <img
                 src={logoUrl}
-                alt="Blox ERP Logo"
+                alt={appName ? `${appName} logo` : "App logo"}
                 className={`h-10 w-auto p-1 cursor-pointer transition-all ${
                   isCollapsed ? "max-w-[40px]" : ""
                 }`}
@@ -189,7 +191,7 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faFileInvoice}
                     text={isCollapsed ? "" : "Sales Invoice"}
-                    link="/app/Sales Invoice"
+                    link="/sales-invoice"
                     permission="view_invoice"
                     active={dashboardText === "Sales Invoice"}
                   />
@@ -210,7 +212,7 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faMoneyBillTransfer}
                     text={isCollapsed ? "" : "Payment Entry"}
-                    link="/app/Payment Entry"
+                    link="/payment-entry"
                     permission="view_payment"
                     active={dashboardText === "Payment Entry"}
                   />

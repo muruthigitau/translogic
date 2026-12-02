@@ -3,8 +3,11 @@ import { useFrappeGetCall } from "frappe-react-sdk";
 const DEFAULT_LOGO = "/assets/translogic/transhub/img/logos/logo.png";
 
 export const getLogoUrl = () => {
-  if (typeof window !== "undefined" && window.frappe?.boot?.app_logo_url) {
-    return window.frappe.boot.app_logo_url;
+  if (typeof window !== "undefined") {
+    if (window.app_logo) return window.app_logo;
+    if (window.frappe?.boot?.app_logo_url) {
+      return window.frappe.boot.app_logo_url;
+    }
   }
   return DEFAULT_LOGO;
 };

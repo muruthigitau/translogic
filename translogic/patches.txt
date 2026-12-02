@@ -6,3 +6,6 @@
 # Patches added in this section will be executed after doctypes are migrated
 translogic.patches.v0_0_1.add_custom_fields
 translogic.patches.v0_0_3.independent_party_links
+translogic.patches.v0_0_4.add_billing_item_links
+translogic.patches.v0_0_4.backfill_crossborder_item_company
+

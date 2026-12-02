@@ -68,4 +68,26 @@ export const API = {
 		searchItems: "translogic.api.trade.search_crossborder_items",
 		openQuotations: "translogic.api.trade.list_open_quotations",
 	},
+	conversion: {
+		preview: "translogic.api.conversion.preview_conversion",
+		create: "translogic.api.conversion.create_conversion",
+	},
+	salesInvoice: {
+		get: "translogic.api.sales.get_sales_invoice",
+		save: "translogic.api.sales.save_sales_invoice",
+		submit: "translogic.api.sales.submit_sales_invoice",
+		cancel: "translogic.api.sales.cancel_sales_invoice",
+		remove: "translogic.api.sales.delete_sales_invoice",
+	},
+	payment: {
+		bootstrap: "translogic.api.payment.get_payment_bootstrap",
+		outstanding: "translogic.api.payment.list_outstanding_invoices",
+		get: "translogic.api.payment.get_payment",
+		create: "translogic.api.payment.create_payment_entry",
+		save: "translogic.api.payment.update_payment_entry",
+		submit: "translogic.api.payment.submit_payment_entry",
+		cancel: "translogic.api.payment.cancel_payment_entry",
+		remove: "translogic.api.payment.delete_payment_entry",
+	},
 };
+

@@ -14,8 +14,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useFrappeGetCall } from "frappe-react-sdk";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useModal } from "@/contexts/ModalContext";
 
 const Search = ({ isCollapsed }) => {
+  const { showMessage } = useModal();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDocType, setSelectedDocType] = useState("All");
@@ -113,7 +115,13 @@ const Search = ({ isCollapsed }) => {
         content: randomPass,
         icon: faCalculator,
         isAction: true,
-        action: () => alert(`Generated Password: ${randomPass}`),
+        action: () =>
+          showMessage({
+            title: "Generated password",
+            message: randomPass,
+            tone: "info",
+            confirmText: "Copy & close",
+          }),
       });
     }
 
@@ -145,7 +153,12 @@ const Search = ({ isCollapsed }) => {
             content: "Calculator Result",
             icon: faCalculator,
             isAction: true,
-            action: () => alert(`Result: ${roundedResult}`),
+            action: () =>
+          showMessage({
+            title: "Calculator result",
+            message: `${calcTerm} = ${roundedResult}`,
+            tone: "info",
+          }),
           });
         }
       } catch (e) {}

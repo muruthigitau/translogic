@@ -49,7 +49,7 @@ export const linesToServer = (lines = []) =>
     rate: Number(line.rate || 0),
   }));
 
-const TradeLines = ({ lines, onChange, readOnly, currency }) => {
+const TradeLines = ({ lines, onChange, readOnly, currency, company, customer }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const update = (key, patch) =>
@@ -261,6 +261,8 @@ const TradeLines = ({ lines, onChange, readOnly, currency }) => {
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         onSelect={addSelected}
+        company={company}
+        customer={customer}
       />
     </div>
   );

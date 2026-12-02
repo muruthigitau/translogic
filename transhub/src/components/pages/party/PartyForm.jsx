@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Building2, MapPin, Users } from "lucide-react";
-import { toast } from "react-toastify";
 import { joinPhone } from "@/components/pages/common/constants";
 import { Button, Card } from "@/components/pages/common/ui";
 import PartyBasics from "./PartyBasics";
@@ -13,6 +12,7 @@ import PartyAddresses, {
   addressesFromServer,
   addressesToServer,
 } from "./PartyAddresses";
+import { notify } from "@/utils/notify";
 
 const ensureSinglePrimary = (rows) => {
   if (!rows.length) return rows;
@@ -71,7 +71,7 @@ const PartyForm = ({ config, data, bootstrap, onSave, onDirtyChange, disabled })
 
     const fail = (message) => {
       setError(message);
-      toast.error(message);
+      notify.error(message);
     };
 
     if (!String(fields.party_name || "").trim()) {

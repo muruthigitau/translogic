@@ -11,8 +11,18 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, flt, strip_html, today
 
+from translogic.api.crossborder import get_used_names
 from translogic.api.item import create_item_from_trade_row, default_item_group
-from translogic.api.utils import as_list, doc_meta, list_records, parse_json, require_permission
+from translogic.api.settings import get_company_defaults
+from translogic.api.utils import (
+	as_list,
+	default_company,
+	default_currency,
+	doc_meta,
+	list_records,
+	parse_json,
+	require_permission,
+)
 
 TRADE_DOCTYPES = ("Quotation", "Sales Order")
 
@@ -47,30 +57,14 @@ def _validate_doctype(doctype):
 		frappe.throw(_("Unsupported document type: {0}").format(doctype), frappe.ValidationError)
 
 
-def _default_company():
-	return (
-		frappe.defaults.get_user_default("Company")
-		or frappe.defaults.get_global_default("company")
-		or frappe.db.get_value("Company", {}, "name")
-	)
-
-
-def _default_currency(company=None):
-	if company:
-		currency = frappe.db.get_value("Company", company, "default_currency")
-		if currency:
-			return currency
-	return frappe.defaults.get_global_default("currency")
-
-
 @frappe.whitelist()
 def get_trade_bootstrap(doctype="Quotation"):
 	_validate_doctype(doctype)
-	company = _default_company()
+	company = default_company()
 	return {
 		"doctype": doctype,
 		"company": company,
-		"currency": _default_currency(company),
+		"currency": default_currency(company),
 		"transaction_date": today(),
 		"valid_till": add_days(today(), 30),
 		"delivery_date": add_days(today(), 7),
@@ -236,7 +230,7 @@ def save_trade_document(doctype, data, name=None):
 		require_permission(doctype, "create")
 		doc = frappe.new_doc(doctype)
 
-	company = data.get("company") or doc.get("company") or _default_company()
+	company = data.get("company") or doc.get("company") or default_company()
 	if not company:
 		frappe.throw(
 			_("No company is configured on this site. Create a Company first."),
@@ -245,7 +239,7 @@ def save_trade_document(doctype, data, name=None):
 
 	transaction_date = data.get("transaction_date") or doc.get("transaction_date") or today()
 	doc.company = company
-	doc.currency = data.get("currency") or doc.get("currency") or _default_currency(company)
+	doc.currency = data.get("currency") or doc.get("currency") or default_currency(company)
 	doc.transaction_date = transaction_date
 	doc.ignore_pricing_rule = 1
 	if doc.meta.has_field("selling_price_list") and data.get("selling_price_list"):
@@ -272,7 +266,7 @@ def save_trade_document(doctype, data, name=None):
 		doc.po_no = data.get("po_no") or doc.get("po_no")
 
 	doc.set("items", [])
-	for row in _build_item_rows(doctype, items, customer, crossborder_supplier):
+	for row in _build_item_rows(doctype, items, customer, crossborder_supplier, company):
 		doc.append("items", row)
 
 	if doc.is_new():
@@ -280,11 +274,10 @@ def save_trade_document(doctype, data, name=None):
 	else:
 		doc.save()
 
-	_link_crossborder_items(doctype, doc)
 	return get_trade_document(doctype, doc.name)
 
 
-def _build_item_rows(doctype, items, customer, crossborder_supplier=None):
+def _build_item_rows(doctype, items, customer, crossborder_supplier=None, company=None):
 	rows = []
 	for payload in items:
 		payload = parse_json(payload, {})
@@ -294,15 +287,30 @@ def _build_item_rows(doctype, items, customer, crossborder_supplier=None):
 		if not xbi_name:
 			if not (payload.get("item_name") or payload.get("description")):
 				frappe.throw(_("Every row needs a crossborder item or an item name"))
-			xbi_name = create_item_from_trade_row(payload, customer, crossborder_supplier)
+			xbi_name = create_item_from_trade_row(payload, customer, crossborder_supplier, company)
 
 		xbi = frappe.get_doc("Crossborder Item", xbi_name)
+		if xbi.get("customer") and xbi.get("customer") != customer:
+			frappe.throw(
+				_("Crossborder Item {0} belongs to customer {1}").format(
+					frappe.bold(xbi.name), frappe.bold(xbi.get("customer"))
+				),
+				frappe.ValidationError,
+			)
+		if company and xbi.get("company") and xbi.get("company") != company:
+			frappe.throw(
+				_("Crossborder Item {0} belongs to company {1}, not {2}").format(
+					frappe.bold(xbi.name), frappe.bold(xbi.get("company")), frappe.bold(company)
+				),
+				frappe.ValidationError,
+			)
+
 		rate = payload.get("rate")
 		rate = flt(rate) if rate not in (None, "") else flt(xbi.price)
 		qty = payload.get("qty")
 		qty = flt(qty) if qty not in (None, "") else (flt(xbi.quantity) or 1)
 
-		item_code = _ensure_erpnext_item(xbi)
+		item_code = _ensure_erpnext_item(xbi, company)
 		row = {
 			"item_code": item_code,
 			"item_name": payload.get("item_name") or xbi.item_name,
@@ -318,12 +326,17 @@ def _build_item_rows(doctype, items, customer, crossborder_supplier=None):
 	return rows
 
 
-def _ensure_erpnext_item(xbi):
-	"""Return an ERPNext Item for a Crossborder Item, creating it if needed.
+def _ensure_erpnext_item(xbi, company=None):
+	"""Return the ERPNext Item used to bill a Crossborder Item.
 
-	Quotation/Sales Order rows require an ``item_code``. A non-stock sales item
-	is created once per crossborder item and reused from then on.
+	TransLogic Settings pins one Item per company, so every parcel is billed
+	through the same line item. Sites without that mapping fall back to a
+	non-stock Item created once per Crossborder Item (``XBI-<name>``).
 	"""
+	item_code = get_company_defaults(company or xbi.get("company")).get("default_item")
+	if item_code and frappe.db.exists("Item", item_code):
+		return item_code
+
 	item_code = f"XBI-{xbi.name}"
 	if frappe.db.exists("Item", item_code):
 		return item_code
@@ -352,44 +365,15 @@ def _default_uom():
 	return rows[0] if rows else "Nos"
 
 
-def _link_crossborder_items(doctype, doc):
-	link_field = "quotation" if doctype == "Quotation" else "sales_order"
-	meta = frappe.get_meta("Crossborder Item")
-	if not meta.has_field(link_field):
-		return
-
-	for row in doc.get("items") or []:
-		xbi = row.get("crossborder_item")
-		if not xbi or not frappe.db.exists("Crossborder Item", xbi):
-			continue
-		if not frappe.db.get_value("Crossborder Item", xbi, link_field):
-			frappe.db.set_value("Crossborder Item", xbi, link_field, doc.name, update_modified=False)
-
-
 @frappe.whitelist()
-def convert_quotation_to_sales_order(quotation):
+def convert_quotation_to_sales_order(quotation, data=None):
 	"""Create a Sales Order from a Quotation (submitting it first if needed)."""
-	from erpnext.selling.doctype.quotation.quotation import make_sales_order
+	from translogic.api.conversion import create_conversion
 
-	q = frappe.get_doc("Quotation", quotation)
-	require_permission("Quotation", "read", q)
-	require_permission("Sales Order", "create")
-	if q.docstatus == 2:
-		frappe.throw(_("Cancelled quotations cannot be converted"), frappe.ValidationError)
-
-	if q.docstatus == 0:
-		require_permission("Quotation", "submit", q)
-		q.submit()
-
-	sales_order = make_sales_order(quotation)
-	for field in ("crossborder_supplier", "bank_account"):
-		if sales_order.meta.has_field(field) and q.meta.has_field(field):
-			sales_order.set(field, q.get(field))
-	sales_order.insert()
-	_link_crossborder_items("Sales Order", sales_order)
+	result = create_conversion("Quotation", quotation, "Sales Order", data=data, submit_source=1)
 	return {
-		"doctype": "Sales Order",
-		"name": sales_order.name,
+		"doctype": result["doctype"],
+		"name": result["name"],
 		"quotation": quotation,
 	}
 
@@ -426,8 +410,12 @@ def cancel_trade_document(doctype, name):
 
 
 @frappe.whitelist()
-def search_crossborder_items(search="", status=None, limit=30):
+def search_crossborder_items(search="", status=None, limit=30, only_available=1, company=None, customer=None):
 	filters = {}
+	if company:
+		filters["company"] = company
+	if customer:
+		filters["customer"] = customer
 	if status:
 		filters["status"] = status
 	or_filters = []
@@ -445,6 +433,7 @@ def search_crossborder_items(search="", status=None, limit=30):
 		fields=[
 			"name",
 			"item_name",
+			"company",
 			"item_group",
 			"status",
 			"weight",
@@ -458,9 +447,18 @@ def search_crossborder_items(search="", status=None, limit=30):
 		order_by="modified desc",
 		limit_page_length=min(max(cint(limit) or 30, 1), 100),
 	)
+
+	# An item already used in a live sales chain must not be picked again.
+	used = get_used_names([row.name for row in rows])
+	available = []
 	for row in rows:
+		links = used.get(row.name) or []
+		row["used_on"] = [{"doctype": doctype, "name": name} for doctype, name in links]
 		row["description"] = strip_html(row.get("description") or "")
-	return rows
+		if links and cint(only_available):
+			continue
+		available.append(row)
+	return available
 
 
 @frappe.whitelist()

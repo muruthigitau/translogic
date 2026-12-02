@@ -9,6 +9,7 @@
  "field_order": [
   "section_break_0xca",
   "naming_series",
+  "company",
   "item_name",
   "customer",
   "customer_name",
@@ -31,11 +32,7 @@
   "description",
   "tab_7d5p",
   "qr_code",
-  "barcode",
-  "tab_trade",
-  "trade_section",
-  "quotation",
-  "sales_order"
+  "barcode"
  ],
  "fields": [
   {
@@ -129,7 +126,8 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Received At",
-   "options": "Location"
+   "options": "Location",
+   "reqd": 1
   },
   {
    "fieldname": "section_qa48",
@@ -149,7 +147,8 @@
   {
    "fieldname": "tab_7d5p",
    "fieldtype": "Tab Break",
-   "label": "Others"
+   "label": "Others",
+   "show_dashboard": 1
   },
   {
    "default": "Used",
@@ -176,6 +175,16 @@
    "options": "ML.#####"
   },
   {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
    "fieldname": "qr_code",
    "fieldtype": "Attach Image",
    "label": "QR Code",
@@ -195,7 +204,8 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Destination",
-   "options": "Location"
+   "options": "Location",
+   "reqd": 1
   },
   {
    "fieldname": "section_break_rwdh",
@@ -211,39 +221,14 @@
    "fieldname": "customer_name",
    "fieldtype": "Data",
    "label": "Customer Name"
-  },
-  {
-   "fieldname": "tab_trade",
-   "fieldtype": "Tab Break",
-   "label": "Trade"
-  },
-  {
-   "fieldname": "trade_section",
-   "fieldtype": "Section Break",
-   "label": "Linked Documents"
-  },
-  {
-   "fieldname": "quotation",
-   "fieldtype": "Link",
-   "label": "Quotation",
-   "no_copy": 1,
-   "options": "Quotation",
-   "read_only": 1
-  },
-  {
-   "fieldname": "sales_order",
-   "fieldtype": "Link",
-   "label": "Sales Order",
-   "no_copy": 1,
-   "options": "Sales Order",
-   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "image_field": "qr_code",
  "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-08-08 14:18:57.766160",
+ "modified": "2026-12-02 13:42:32.339937",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "Crossborder Item",

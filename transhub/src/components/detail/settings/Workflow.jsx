@@ -1,11 +1,13 @@
 import WorkflowStatusTable from "@/components/detail/settings/WorkflowStatusTable";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useModal } from "@/contexts/ModalContext";
 import { useState } from "react";
 
 const ACTIONS = ["submit", "approve", "reject", "edit", "publish", "archive", "restore"];
 
 const WorkflowTable = ({ workflow = {}, onWorkflowChange }) => {
+	const { showMessage } = useModal();
 	const [newStatus, setNewStatus] = useState({
 		name: "",
 		actions: [{ action: "", nextStatus: "" }],
@@ -76,7 +78,11 @@ const WorkflowTable = ({ workflow = {}, onWorkflowChange }) => {
 
 	const handleSaveNewStatus = () => {
 		if (!newStatus.name) {
-			alert("Name is required.");
+			showMessage({
+				title: "Name is required",
+				message: "Give the new status a name before adding it to the workflow.",
+				tone: "warning",
+			});
 			return;
 		}
 

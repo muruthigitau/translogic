@@ -1,21 +1,30 @@
 import { Copy, Plus, Trash2 } from "lucide-react";
-import { toast } from "react-toastify";
 import { API, callPost } from "@/components/pages/common/api";
 import { Button } from "@/components/pages/common/ui";
+import { useModal } from "@/contexts/ModalContext";
+import { notify } from "@/utils/notify";
 
 const BASE = "/crossborder-item";
 
 const ItemActions = ({ data, navigate }) => {
+  const { confirm } = useModal();
   const go = (name) => navigate(`${BASE}/${encodeURIComponent(name)}`);
 
   const remove = async () => {
-    if (!data?.name || !window.confirm(`Delete ${data.name}?`)) return;
+    if (!data?.name) return;
+    const confirmed = await confirm({
+      title: "Delete crossborder item?",
+      message: `${data.name} will be deleted permanently.`,
+      tone: "danger",
+      confirmText: "Delete item",
+    });
+    if (!confirmed) return;
     try {
       await callPost(API.item.remove, { name: data.name });
-      toast.success("Item deleted");
+      notify.success("Item deleted");
       navigate(BASE);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     }
   };
 
@@ -23,10 +32,10 @@ const ItemActions = ({ data, navigate }) => {
     if (!data?.name) return;
     try {
       const response = await callPost(API.item.duplicate, { name: data.name });
-      toast.success(`Duplicated as ${response.name}`);
+      notify.success(`Duplicated as ${response.name}`);
       go(response.name);
     } catch (error) {
-      toast.error(error.message);
+      notify.error(error.message);
     }
   };
 
