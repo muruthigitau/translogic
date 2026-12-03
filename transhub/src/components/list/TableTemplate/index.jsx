@@ -1,6 +1,8 @@
 import ToastTemplates from "@/components/common/toast/ToastTemplates";
+import MobileCardList from "@/components/mobile/MobileCardList";
 import { useData } from "@/contexts/DataContext";
 import { useModal } from "@/contexts/ModalContext";
+import useIsMobile from "@/hooks/useIsMobile";
 import { deleteSelectedRows } from "@/utils/tableUtils";
 import { FileText, Plus } from "lucide-react";
 import { useState } from "react";
@@ -35,6 +37,7 @@ const TableTemplate = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const { openModal } = useModal();
   const { setLoading } = useData();
+  const isMobile = useIsMobile();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -200,31 +203,49 @@ const TableTemplate = ({
           </div>
           <div className="relative flex flex-col min-w-0 bg-white w-full flex-grow min-h-0 overflow-hidden">
             <div className="flex-auto px-0 pt-0 text-[13px] bg-white w-full min-w-0 h-full flex flex-col overflow-hidden">
-              <div className="px-0 overflow-auto relative !bg-white w-full border border-slate-200 rounded min-w-0 flex flex-col flex-grow min-h-0">
-                <table className="items-center table-fixed min-w-full align-top border-gray-200 text-slate-500 border-collapse">
-                  <TableHead
-                    updatedFields={updatedFields}
+              <div
+                className={
+                  isMobile
+                    ? "relative min-w-0 w-full flex-grow min-h-0 overflow-y-auto overscroll-contain bg-slate-50"
+                    : "px-0 overflow-auto relative !bg-white w-full border border-slate-200 rounded min-w-0 flex flex-col flex-grow min-h-0"
+                }
+              >
+                {isMobile ? (
+                  <MobileCardList
                     data={data || []}
-                    handleSelectAll={handleSelectAll}
-                    selectedRows={selectedRows}
+                    updatedFields={updatedFields}
+                    currentPathWithoutParams={currentPathWithoutParams}
+                    doctype={doctype}
                     isSubmittable={isSubmittable}
+                    setLoading={setLoading}
+                    refresh={refresh}
                   />
-                  {data && data.length > 0 && (
-                    <TableBody
-                      data={data}
+                ) : (
+                  <table className="items-center table-fixed min-w-full align-top border-gray-200 text-slate-500 border-collapse">
+                    <TableHead
                       updatedFields={updatedFields}
+                      data={data || []}
+                      handleSelectAll={handleSelectAll}
                       selectedRows={selectedRows}
-                      handleSelectRow={handleSelectRow}
-                      currentPathWithoutParams={currentPathWithoutParams}
-                      onEdit={onEdit}
-                      onDeleteCallback={onDeleteCallback}
-                      setLoading={setLoading}
-                      refresh={refresh}
-                      doctype={doctype}
                       isSubmittable={isSubmittable}
                     />
-                  )}
-                </table>
+                    {data && data.length > 0 && (
+                      <TableBody
+                        data={data}
+                        updatedFields={updatedFields}
+                        selectedRows={selectedRows}
+                        handleSelectRow={handleSelectRow}
+                        currentPathWithoutParams={currentPathWithoutParams}
+                        onEdit={onEdit}
+                        onDeleteCallback={onDeleteCallback}
+                        setLoading={setLoading}
+                        refresh={refresh}
+                        doctype={doctype}
+                        isSubmittable={isSubmittable}
+                      />
+                    )}
+                  </table>
+                )}
 
                 {(!data || data.length === 0) && (
                   <div className="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white min-h-[320px] w-full self-center">

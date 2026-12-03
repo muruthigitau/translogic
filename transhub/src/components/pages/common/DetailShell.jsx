@@ -19,7 +19,7 @@ const DetailShell = ({
   sidebar,
   activity,
 }) => (
-  <div className="min-h-full w-full bg-slate-50/60 pb-6">
+  <div className="min-h-full w-full bg-slate-50/60 pb-8 md:pb-6">
     <div className="relative mx-3 mt-3 h-24 rounded-2xl bg-gradient-to-tl from-purple-700 via-fuchsia-600 to-pink-500 shadow-lg shadow-purple-500/20 md:mx-6 md:mt-4">
       {backLink ? (
         <Link

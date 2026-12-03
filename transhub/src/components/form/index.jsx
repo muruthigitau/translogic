@@ -446,7 +446,7 @@ const DoctypeForm = ({ doctypeName }) => {
   const currentDoc = data?.docs?.[0] || data || form;
 
   return (
-    <div className="flex flex-col h-screen max-h-screen overflow-hidden">
+    <div className="flex h-full max-h-full flex-col overflow-hidden">
       <div className="flex-none">
         <DocHeader
           isEditing={isEditing}
@@ -474,7 +474,7 @@ const DoctypeForm = ({ doctypeName }) => {
           onWorkflowAction={handleWorkflowAction}
         />
       </div>
-      <div className="flex-1 overflow-y-auto px-4 mt-2 w-full pb-4">
+      <div className="flex-1 overflow-y-auto px-3 md:px-4 mt-2 w-full pb-6 md:pb-4">
         <div className="h-full shadow-md shadow-slate-300">
           <DetailForm reloadData={reloadData} />
         </div>

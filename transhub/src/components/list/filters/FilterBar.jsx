@@ -23,6 +23,7 @@ import FilterDropdown from "./FilterDropdown";
 import FilterSelect from "./FilterSelect";
 import FilterText from "./FilterText";
 import Sort from "./Sort";
+import useIsMobile from "@/hooks/useIsMobile";
 
 const matchOptions = [
   { value: "=", label: "Equals" },
@@ -55,6 +56,7 @@ const FilterBar = ({
   const [sortOrder, setSortOrder] = useState("desc");
 
   const { openModal } = useModal();
+  const isMobile = useIsMobile();
   const { call: deleteDoc } = useFrappePostCall(
     "frappe.desk.reportview.delete_items",
   );
@@ -213,12 +215,12 @@ const FilterBar = ({
 
   return (
     <div className="flex flex-col bg-white border-b border-gray-100">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 md:px-4 md:pt-3">
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold tracking-tight text-slate-800 md:text-xl">
+          <h1 className="truncate text-base font-bold tracking-tight text-slate-800 md:text-xl">
             {title || config?.name}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-[11px] text-slate-500 md:text-xs">
             {totalEntries} record{totalEntries === 1 ? "" : "s"}
           </p>
         </div>
@@ -233,19 +235,25 @@ const FilterBar = ({
             onClick={handleBulkDeleteProceed}
             disabled={!selectedRows.length}
             title="Delete selected"
-            className={
+            className={`hidden sm:block ${
               !selectedRows.length ? "opacity-50 cursor-not-allowed" : ""
-            }
+            }`}
           >
             <DeleteButton />
           </button>
           <button type="button" onClick={handleAddButtonClick}>
-            <PrimaryButton1 text={`+ Add ${title || config?.name}`} />
+            <PrimaryButton1
+              text={
+                isMobile
+                  ? "+ New"
+                  : `+ Add ${title || config?.name}`
+              }
+            />
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4 md:py-3">
         {onSearchChange ? (
           <div className="relative w-full min-w-[200px] flex-1 md:max-w-xl">
             <FontAwesomeIcon
@@ -257,7 +265,7 @@ const FilterBar = ({
               value={searchValue}
               placeholder={searchPlaceholder}
               onChange={(event) => onSearchChange(event.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-base text-slate-700 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-100 md:text-sm"
             />
             {searchValue ? (
               <button

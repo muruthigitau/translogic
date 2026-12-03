@@ -476,8 +476,8 @@ const DoctypeListTable = ({
   const tableData = getTableData();
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-50 p-3 md:p-4">
-      <div className="flex min-h-0 w-full flex-grow flex-col gap-y-3">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-50 p-0 md:p-4">
+      <div className="flex min-h-0 w-full flex-grow flex-col gap-y-0 md:gap-y-3">
         <TableTemplate
           tableConfig={tableConfig}
           data={tableData}
@@ -497,7 +497,7 @@ const DoctypeListTable = ({
           totalEntries={totalEntries}
         />
         {tableData && tableData.length > 0 && (
-          <div className="pt-2 flex-shrink-0 bg-slate-50 border-t border-gray-100">
+          <div className="pt-2 flex-shrink-0 overflow-x-auto border-t border-gray-100 bg-slate-50 px-3 no-scrollbar md:px-0">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

@@ -172,7 +172,7 @@ const DocHeader = ({
     <>
       {isLoading && <Loading />}
       <div
-        className="relative flex items-center mx-4 mt-4 md:mt-0 p-0 bg-center bg-cover min-h-14 rounded-2xl"
+        className="relative hidden items-center mx-4 mt-4 md:mt-0 p-0 bg-center bg-cover min-h-14 rounded-2xl md:flex"
         style={{
           backgroundImage: `url('/img/curved-images/curved0.jpg')`,
           backgroundPositionY: "50%",
@@ -184,7 +184,7 @@ const DocHeader = ({
         style={{
           zIndex: 2,
         }}
-        className="relative flex flex-col flex-auto min-w-0 px-4 py-1 mx-6 -mt-10 break-words border-0 shadow-blur rounded-2xl bg-white bg-clip-border backdrop-blur-2xl backdrop-saturate-200"
+        className="relative mx-3 mt-2 flex min-w-0 flex-auto flex-col break-words rounded-xl border-0 bg-white bg-clip-border px-3 py-1 shadow-blur backdrop-blur-2xl backdrop-saturate-200 md:-mt-10 md:mx-6 md:rounded-2xl md:px-4"
       >
         <div className="flex flex-wrap -mx-3 min-h-12 justify-between">
           <div className="flex-none w-auto max-w-full px-3 my-auto">

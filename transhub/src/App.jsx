@@ -4,7 +4,9 @@ import Loader from "@/components/common/Loader";
 import ContextConfirmationModal from "@/components/common/modal/ContextModal";
 import MessageDialogHost from "@/components/common/modal/MessageDialogHost";
 import Sidebar from "@/components/common/sidebar/Sidebar";
+import MobileLayout from "@/components/mobile/MobileLayout";
 import AppProviders from "@/contexts/AppProviders";
+import useIsMobile from "@/hooks/useIsMobile";
 import useKeyEvents from "@/hooks/useKeyEvents";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { FrappeProvider } from "frappe-react-sdk";
@@ -22,6 +24,7 @@ Modal.setAppElement("#root");
 function App() {
   const location = useLocation();
   useKeyEvents();
+  const isMobile = useIsMobile();
   const scrollRef = useRef(null);
 
   const authRoutes = [
@@ -47,27 +50,39 @@ function App() {
               <ToastContainer />
 
               <main className="relative flex min-h-0 w-full flex-1 overflow-hidden">
-                {!isAuthPage && (
+                {!isAuthPage && !isMobile && (
                   <div className="z-20 h-full flex-shrink-0 bg-white">
                     <Sidebar />
                   </div>
                 )}
 
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  <div
-                    id="app-scroll"
-                    ref={scrollRef}
-                    className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
-                  >
-                    <Outlet />
-                  </div>
-
-                  {!isAuthPage && (
-                    <div className="w-full flex-shrink-0">
-                      <Footer />
+                {!isAuthPage && isMobile ? (
+                  <MobileLayout>
+                    <div
+                      id="app-scroll"
+                      ref={scrollRef}
+                      className="mobile-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain"
+                    >
+                      <Outlet />
                     </div>
-                  )}
-                </div>
+                  </MobileLayout>
+                ) : (
+                  <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    <div
+                      id="app-scroll"
+                      ref={scrollRef}
+                      className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
+                    >
+                      <Outlet />
+                    </div>
+
+                    {!isAuthPage && (
+                      <div className="w-full flex-shrink-0">
+                        <Footer />
+                      </div>
+                    )}
+                  </div>
+                )}
               </main>
 
               <Loader />

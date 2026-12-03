@@ -71,8 +71,8 @@ const DetailForm = ({ reloadData }) => {
   return (
     <div className="w-full h-full flex flex-col">
       <div className="flex-shrink-0">
-        <div className="relative flex items-center justify-between px-4 pt-2 bg-gradient-to-tl from-purple-100 to-pink-100 text-white rounded-t-xl">
-          <ul className="flex pt-2 gap-x-6 list-none bg-transparent">
+        <div className="relative flex items-center justify-between overflow-x-auto px-2 pt-2 bg-gradient-to-tl from-purple-100 to-pink-100 text-white rounded-t-xl md:px-4 no-scrollbar">
+          <ul className="flex gap-x-4 pt-2 list-none bg-transparent md:gap-x-6">
             <Suspense fallback={<div></div>}>
               {tabs.map((tab, index) => (
                 <li key={tab.fieldname || index} className="cursor-pointer">

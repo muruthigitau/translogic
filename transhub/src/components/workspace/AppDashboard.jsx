@@ -1,4 +1,5 @@
 import { useUser } from "@/contexts/UserContext";
+import { ALL_MODULES } from "@/components/mobile/navConfig";
 import {
   faArrowRight,
   faCartShopping,
@@ -92,7 +93,7 @@ const AppDashboard = () => {
   const nextAccent = () => accents[accentIndex++ % accents.length];
 
   return (
-    <div className="h-screen w-full bg-slate-50 overflow-auto">
+    <div className="min-h-full w-full bg-slate-50">
       <div className="max-w-8xl mx-auto w-full pb-8 md:pb-10 antialiased">
         {userData && (
           <>
@@ -165,7 +166,27 @@ const AppDashboard = () => {
           </>
         )}
 
-        <div className="flex flex-col gap-7 mt-8 px-4 md:px-10">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 px-4 md:hidden">
+          {ALL_MODULES.map((module) => (
+            <Link
+              key={module.label}
+              to={module.to}
+              className="flex flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm shadow-slate-200/60 transition-all active:scale-[0.98] active:bg-slate-50"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                <FontAwesomeIcon icon={module.icon} className="text-[14px]" />
+              </span>
+              <span className="truncate text-xs font-semibold text-slate-800">
+                {module.label}
+              </span>
+              <span className="text-[10px] font-medium text-slate-400">
+                Open list
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden flex-col gap-7 mt-8 px-4 md:flex md:px-10">
           {moduleCategories.map((group) => (
             <div key={group.label} className="flex flex-col gap-2.5">
               <div className="flex items-center gap-3 px-1">
