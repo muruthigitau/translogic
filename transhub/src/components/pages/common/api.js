@@ -92,6 +92,7 @@ export const API = {
 	delivery: {
 		bootstrap: "translogic.api.delivery.get_delivery_bootstrap",
 		searchItems: "translogic.api.delivery.search_delivery_items",
+		scanItem: "translogic.api.delivery.scan_delivery_item",
 		sources: "translogic.api.delivery.list_delivery_sources",
 		sourceItems: "translogic.api.delivery.get_delivery_source_items",
 		get: "translogic.api.delivery.get_delivery_note",
@@ -102,6 +103,17 @@ export const API = {
 		cancel: "translogic.api.delivery.cancel_delivery_note",
 		remove: "translogic.api.delivery.delete_delivery_note",
 	},
+	crossborder: {
+		bootstrap: "translogic.api.crossborder_flow.get_crossborder_bootstrap",
+		get: "translogic.api.crossborder_flow.get_crossborder",
+		create: "translogic.api.crossborder_flow.create_crossborder",
+		save: "translogic.api.crossborder_flow.save_crossborder",
+		startRoute: "translogic.api.crossborder_flow.start_route",
+		endRoute: "translogic.api.crossborder_flow.end_route",
+		scan: "translogic.api.crossborder_flow.scan_crossborder_item",
+		removeItem: "translogic.api.crossborder_flow.remove_crossborder_item",
+		remove: "translogic.api.crossborder_flow.delete_crossborder",
+	},
 	company: {
 		context: "translogic.api.settings.get_company_context",
 	},
@@ -110,4 +122,3 @@ export const API = {
 			"frappe.core.doctype.session_default_settings.session_default_settings.set_session_default_values",
 	},
 };
-

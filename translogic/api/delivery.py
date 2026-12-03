@@ -644,9 +644,80 @@ def submit_delivery_note(name, collection_point=None, ignore_warnings=0):
 		}
 
 	doc.submit()
+	_mark_items_status(doc, "Dispatched")
 	payload = get_delivery_note(name)
 	payload["submitted"] = True
 	return payload
+
+
+def _mark_items_status(doc, status):
+	"""Keep the crossborder items in step with the delivery note lifecycle."""
+	for row in doc.get("items") or []:
+		xbi = row.get("crossborder_item")
+		if xbi and frappe.db.exists("Crossborder Item", xbi):
+			frappe.db.set_value("Crossborder Item", xbi, "status", status, update_modified=False)
+
+
+@frappe.whitelist()
+def scan_delivery_item(code, customer=None, company=None, collection_point=None, exclude=None):
+	"""Validate a scanned code against the delivery note being assembled.
+
+	Returns the line payload the hub appends plus any soft warnings, and raises a
+	readable error when the item cannot be delivered here.
+	"""
+	from translogic.api.scanning import resolve_item
+
+	xbi, item_name = resolve_item(code)
+
+	if customer and xbi.get("customer") and xbi.customer != customer:
+		frappe.throw(
+			_("Item {0} belongs to {1}, not {2}.").format(
+				frappe.bold(item_name), frappe.bold(xbi.customer_name or xbi.customer), frappe.bold(customer)
+			),
+			frappe.ValidationError,
+		)
+	if company and xbi.get("company") and xbi.company != company:
+		frappe.throw(
+			_("Item {0} belongs to {1}, not {2}.").format(
+				frappe.bold(item_name), frappe.bold(xbi.company), frappe.bold(company)
+			),
+			frappe.ValidationError,
+		)
+	if collection_point and xbi.get("destination") and xbi.destination != collection_point:
+		frappe.throw(
+			_("Item {0} is at {1}, not at the collection point {2}.").format(
+				frappe.bold(item_name), frappe.bold(xbi.destination), frappe.bold(collection_point)
+			),
+			frappe.ValidationError,
+		)
+	if xbi.status != DELIVERY_STATUS:
+		frappe.throw(
+			_("Item {0} is {1}; only {2} items can be delivered.").format(
+				frappe.bold(item_name), frappe.bold(xbi.status or _("not ready")), _(DELIVERY_STATUS)
+			),
+			frappe.ValidationError,
+		)
+
+	already = [name for name in as_list(exclude) if isinstance(name, str) and name]
+	if item_name in already:
+		frappe.throw(
+			_("Item {0} is already on this delivery note.").format(frappe.bold(item_name)),
+			frappe.ValidationError,
+		)
+
+	return {
+		"item": {
+			"crossborder_item": xbi.name,
+			"item_name": xbi.item_name,
+			"description": strip_html(xbi.description or "") or xbi.item_name,
+			"qty": flt(xbi.quantity) or 1,
+			"rate": flt(xbi.price),
+			"item_status": xbi.status,
+			"destination": xbi.destination,
+			"customer": xbi.customer,
+		},
+		"warnings": [],
+	}
 
 
 @frappe.whitelist()
@@ -656,6 +727,7 @@ def cancel_delivery_note(name):
 	if doc.docstatus != 1:
 		frappe.throw(_("Only submitted delivery notes can be cancelled"), frappe.ValidationError)
 	doc.cancel()
+	_mark_items_status(doc, DELIVERY_STATUS)
 	return get_delivery_note(name)
 
 

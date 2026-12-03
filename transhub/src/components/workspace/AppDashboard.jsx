@@ -36,7 +36,7 @@ const moduleCategories = [
       {
         text: "Crossborder",
         icon: faTruckLoading,
-        baseLink: "/app/Crossborder",
+        baseLink: "/crossborder",
       },
     ],
   },

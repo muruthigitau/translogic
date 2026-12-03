@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "company",
   "status",
   "current_action",
   "scan_area",
@@ -38,6 +39,15 @@
    "reqd": 1
   },
   {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
    "default": "New",
    "fieldname": "status",
    "fieldtype": "Select",
@@ -48,19 +58,19 @@
    "options": "\nNew\nIn Transit\nOffloaded",
    "sticky": 1
   },
-   {
-    "depends_on": "eval:!doc.__islocal",
-    "fieldname": "current_action",
-    "fieldtype": "Data",
-    "label": "Current Action",
-    "read_only": 1
-   },
-   {
-    "fieldname": "scan_area",
-    "fieldtype": "HTML",
-    "label": "Scan Area",
-    "no_copy": 1
-   },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "current_action",
+   "fieldtype": "Data",
+   "label": "Current Action",
+   "read_only": 1
+  },
+  {
+   "fieldname": "scan_area",
+   "fieldtype": "HTML",
+   "label": "Scan Area",
+   "no_copy": 1
+  },
   {
    "fieldname": "loading_point",
    "fieldtype": "Link",
@@ -69,7 +79,8 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Loading Point",
-   "options": "Location"
+   "options": "Location",
+   "description": "Prefilled from TransLogic Settings for the company; change it if needed."
   },
   {
    "fieldname": "column_break_1",
@@ -83,7 +94,8 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Destination",
-   "options": "Location"
+   "options": "Location",
+   "description": "Prefilled from TransLogic Settings for the company; change it if needed."
   },
   {
    "fieldname": "vehicle",
@@ -160,7 +172,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-08 10:47:22.552196",
+ "modified": "2026-12-02 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "Crossborder",

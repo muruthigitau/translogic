@@ -6,6 +6,7 @@ import {
   Plus,
   Printer,
   Save,
+  ScanLine,
   Send,
   Trash2,
   Truck,
@@ -25,6 +26,7 @@ import {
   statusTone,
 } from "@/components/pages/common/constants";
 import { notify } from "@/utils/notify";
+import ScanPad from "@/components/common/scanner/ScanPad";
 import DeliverySourcePicker from "./DeliverySourcePicker";
 import DeliveryLines, { newLine } from "./DeliveryLines";
 
@@ -261,8 +263,8 @@ const DeliveryNoteDetail = () => {
     }
   };
 
-  const payloadLines = () =>
-    lines.map((line) => ({
+  const payloadLines = (rows = lines) =>
+    rows.map((line) => ({
       row_name: line.row_name,
       crossborder_item: line.crossborder_item,
       qty: Number(line.qty || 0),
@@ -341,6 +343,49 @@ const DeliveryNoteDetail = () => {
     } finally {
       setBusy("");
     }
+  };
+
+  const scanItem = async (code) => {
+    if (!fields.customer) throw new Error("Choose the customer first.");
+    if (!fields.collection_point) throw new Error("Choose the collection point first.");
+
+    const response = await callPost(API.delivery.scanItem, {
+      code,
+      customer: fields.customer,
+      company: fields.company,
+      collection_point: fields.collection_point,
+      exclude: JSON.stringify(lines.map((line) => line.crossborder_item).filter(Boolean)),
+    });
+
+    const row = response?.item;
+    if (!row?.crossborder_item) throw new Error("That code did not match a deliverable item.");
+
+    const nextLines = [
+      ...lines,
+      newLine({ ...row, destination: row.destination || fields.collection_point }),
+    ];
+    setLines(nextLines);
+
+    // A saved note keeps up with the scanner; a brand new one is created from the
+    // button once the user is happy with the list.
+    if (doc?.name) {
+      const saved = await callPost(API.delivery.save, {
+        name: doc.name,
+        data: JSON.stringify({
+          posting_date: fields.posting_date,
+          remarks: fields.remarks,
+          items: payloadLines(nextLines),
+        }),
+      });
+      applyResponse(saved);
+      await reloadDesk?.();
+    }
+
+    return {
+      tone: "success",
+      code: row.crossborder_item,
+      message: `${row.item_name || "Item"} added`,
+    };
   };
 
   const submit = async () => {
@@ -543,6 +588,27 @@ const DeliveryNoteDetail = () => {
       }
       activity={doc?.name ? <DocumentActivity reloadData={async () => reloadDesk?.()} /> : null}
     >
+      {!readOnly ? (
+        <Card
+          icon={ScanLine}
+          title="Scan items into this note"
+          description="The handheld scanner and the camera both add the item straight to the list — it stays a draft until you submit."
+        >
+          <ScanPad
+            label="Scan item for delivery"
+            hint="Any QR code, barcode or tracking link containing the item code works."
+            disabled={!fields.customer || !fields.collection_point}
+            disabledReason="Choose the customer and collection point first"
+            onScan={scanItem}
+            extraActions={
+              fields.collection_point ? (
+                <Badge tone="purple">at {fields.collection_point}</Badge>
+              ) : null
+            }
+          />
+        </Card>
+      ) : null}
+
       {tab === "details" ? (
         <Card
           icon={Truck}

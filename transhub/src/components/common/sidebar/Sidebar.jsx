@@ -170,7 +170,7 @@ const Sidebar = () => {
                   <SidebarList
                     icon={faTruckLoading}
                     text={isCollapsed ? "" : "Crossborder"}
-                    link="/app/Crossborder"
+                    link="/crossborder"
                     permission="view_crossborder"
                     active={dashboardText === "Crossborder"}
                   />
