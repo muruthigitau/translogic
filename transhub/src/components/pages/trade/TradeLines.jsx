@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Layers, Plus, Trash2 } from "lucide-react";
+import DocLink from "@/components/common/DocLink";
 import { money, newKey } from "@/components/pages/common/constants";
 import { Badge, Button, TextInput } from "@/components/pages/common/ui";
 import ItemPickerModal from "./ItemPickerModal";
@@ -129,7 +130,13 @@ const TradeLines = ({ lines, onChange, readOnly, currency, company, customer }) 
                 <td className="w-56 px-2 py-2">
                   {line.crossborder_item ? (
                     <div className="space-y-1">
-                      <Badge tone="purple">{line.crossborder_item}</Badge>
+                      <DocLink
+                        doctype="Crossborder Item"
+                        name={line.crossborder_item}
+                        className="hover:no-underline"
+                      >
+                        <Badge tone="purple">{line.crossborder_item}</Badge>
+                      </DocLink>
                       <p className="text-xs font-semibold text-slate-700">
                         {line.item_name}
                       </p>

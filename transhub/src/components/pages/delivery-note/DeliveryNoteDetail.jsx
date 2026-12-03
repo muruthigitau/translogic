@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
+import DocLink from "@/components/common/DocLink";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -489,7 +490,9 @@ const DeliveryNoteDetail = () => {
         <>
           <Badge tone={statusTone(doc?.fields?.status)}>{doc?.fields?.status || "Draft"}</Badge>
           <span>{docStatusLabel(doc?.docstatus)}</span>
-          {fields.customer ? <span>{fields.customer}</span> : null}
+          {fields.customer ? (
+            <DocLink doctype="Customer" name={fields.customer} />
+          ) : null}
           {fields.collection_point ? (
             <Badge tone="purple">at {fields.collection_point}</Badge>
           ) : null}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Layers, Plus, Trash2 } from "lucide-react";
+import DocLink from "@/components/common/DocLink";
 import { API } from "@/components/pages/common/api";
 import { Badge, Button, TextInput } from "@/components/pages/common/ui";
 import ItemPickerModal from "@/components/pages/trade/ItemPickerModal";
@@ -92,7 +93,13 @@ const DeliveryLines = ({
                   {line.crossborder_item ? (
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge tone="purple">{line.crossborder_item}</Badge>
+                        <DocLink
+                          doctype="Crossborder Item"
+                          name={line.crossborder_item}
+                          className="hover:no-underline"
+                        >
+                          <Badge tone="purple">{line.crossborder_item}</Badge>
+                        </DocLink>
                         <span className="text-xs font-semibold text-slate-700">
                           {line.item_name}
                         </span>

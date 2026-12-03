@@ -1,5 +1,6 @@
 import { useModal } from "@/contexts/ModalContext";
 import { timeAgo } from "@/utils/DateFormat";
+import DocLink from "@/components/common/DocLink";
 import { faEdit, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { motion } from "framer-motion";
@@ -129,6 +130,13 @@ const TableBody = ({
                         </span>
                       ))}
                     </div>
+                  ) : field.type === "link" ||
+                    field.fieldtype === "Link" ? (
+                    <DocLink
+                      doctype={field.options}
+                      name={item[field_id]}
+                      className="block max-w-[150px] truncate"
+                    />
                   ) : (
                     <span className="truncate block max-w-[150px]">
                       {item[field_id]}

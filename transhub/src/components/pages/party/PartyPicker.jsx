@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, UserPlus } from "lucide-react";
+import { ExternalLink, Search, UserPlus } from "lucide-react";
+import DocLink from "@/components/common/DocLink";
 import { API, callGet } from "@/components/pages/common/api";
 import { Field, TextInput } from "@/components/pages/common/ui";
 
@@ -75,29 +76,48 @@ const PartyPicker = ({
 
   return (
     <Field label={label} required={required} error={error}>
-      <div className="relative" ref={containerRef}>
-        <Search
-          size={15}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-        />
-        <TextInput
-          value={search}
-          disabled={disabled}
-          placeholder={
-            placeholder || `Search ${doctype.toLowerCase()} by name, tax id or mobile`
-          }
-          className="pl-9"
-          onFocus={() => setOpen(true)}
-          onBlur={() => {
-            if (search !== value) setSearch(value || "");
-          }}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setOpen(true);
-            if (!event.target.value) onChange?.({ name: null, label: null });
-          }}
-        />
-        {open && !disabled ? (
+      {/* Read-only fieldset (submitted docs): the party itself is the link. */}
+      {disabled && value ? (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+          <DocLink doctype={doctype} name={value} className="text-sm font-semibold">
+            {search || value}
+          </DocLink>
+          <ExternalLink size={13} className="shrink-0 text-slate-400" />
+        </div>
+      ) : (
+        <div className="relative" ref={containerRef}>
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <TextInput
+            value={search}
+            disabled={disabled}
+            placeholder={
+              placeholder || `Search ${doctype.toLowerCase()} by name, tax id or mobile`
+            }
+            className={value ? "pl-9 pr-9" : "pl-9"}
+            onFocus={() => setOpen(true)}
+            onBlur={() => {
+              if (search !== value) setSearch(value || "");
+            }}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setOpen(true);
+              if (!event.target.value) onChange?.({ name: null, label: null });
+            }}
+          />
+          {value ? (
+            <DocLink
+              doctype={doctype}
+              name={value}
+              title={`Open ${doctype} ${value}`}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-purple-700 hover:no-underline"
+            >
+              <ExternalLink size={13} />
+            </DocLink>
+          ) : null}
+          {open && !disabled ? (
           <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xl">
             {loading ? (
               <p className="px-3 py-3 text-xs text-slate-400">Searching…</p>
@@ -134,7 +154,8 @@ const PartyPicker = ({
             </Link>
           </div>
         ) : null}
-      </div>
+        </div>
+      )}
     </Field>
   );
 };

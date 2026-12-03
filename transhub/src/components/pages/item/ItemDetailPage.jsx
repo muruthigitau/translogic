@@ -2,6 +2,7 @@ import { Boxes, FileText, QrCode, Save, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useNavbar } from "@/contexts/NavbarContext";
+import DocLink from "@/components/common/DocLink";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -136,7 +137,13 @@ const ItemDetailPage = () => {
           <Badge tone={statusTone(fields.status)}>{fields.status || "New"}</Badge>
           {fields.company ? <span>{fields.company}</span> : null}
           {fields.customer_name || fields.customer ? (
-            <span>{fields.customer_name || fields.customer}</span>
+            fields.customer ? (
+              <DocLink doctype="Customer" name={fields.customer}>
+                {fields.customer_name || fields.customer}
+              </DocLink>
+            ) : (
+              <span>{fields.customer_name}</span>
+            )
           ) : null}
           {fields.received_at ? <span>from {fields.received_at}</span> : null}
           {fields.destination ? <span>to {fields.destination}</span> : null}

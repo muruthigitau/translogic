@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
+import DocLink from "@/components/common/DocLink";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -181,7 +182,9 @@ const SalesInvoiceDetail = () => {
         <>
           <Badge tone={statusTone(doc?.fields?.status)}>{doc?.fields?.status || "Draft"}</Badge>
           <span>{docStatusLabel(doc?.docstatus)}</span>
-          {doc?.fields?.customer ? <span>{doc.fields.customer}</span> : null}
+          {doc?.fields?.customer ? (
+            <DocLink doctype="Customer" name={doc.fields.customer} />
+          ) : null}
           {doc?.fields?.company ? <span>{doc.fields.company}</span> : null}
         </>
       }
@@ -381,9 +384,11 @@ const SalesInvoiceDetail = () => {
                         {line.item_name || line.item_code}
                       </span>
                       {line.crossborder_item ? (
-                        <span className="text-[11px] text-purple-600">
-                          {line.crossborder_item}
-                        </span>
+                        <DocLink
+                          doctype="Crossborder Item"
+                          name={line.crossborder_item}
+                          className="text-[11px]"
+                        />
                       ) : null}
                     </td>
                     <td className="min-w-[12rem] px-2 py-2">
@@ -515,7 +520,7 @@ const InvoiceFlow = ({ doc }) => {
             </p>
             <div className="flex flex-wrap gap-1">
               {deliveryNotes.map((name) => (
-                <FlowLink key={name} to={`/app/Delivery Note/${encodeURIComponent(name)}`}>
+                <FlowLink key={name} to={`/delivery-note/${encodeURIComponent(name)}`}>
                   {name}
                 </FlowLink>
               ))}

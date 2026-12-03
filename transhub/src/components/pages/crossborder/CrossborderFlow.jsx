@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
+import DocLink from "@/components/common/DocLink";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -115,11 +116,17 @@ const ItemsTable = ({ items = [], readOnly, onRemove }) => {
           {items.map((item) => (
             <tr key={item.name}>
               <td className="px-2.5 py-2">
-                <div className="font-semibold text-slate-800">{item.name}</div>
+                <DocLink doctype="Crossborder Item" name={item.name} className="font-semibold" />
                 <div className="text-[11px] text-slate-500">{item.item_name || "—"}</div>
               </td>
               <td className="px-2.5 py-2 text-xs text-slate-600">
-                {item.customer_name || item.customer || "—"}
+                {item.customer ? (
+                  <DocLink doctype="Customer" name={item.customer}>
+                    {item.customer_name || item.customer}
+                  </DocLink>
+                ) : (
+                  item.customer_name || "—"
+                )}
               </td>
               <td className="px-2.5 py-2 text-xs text-slate-600">{item.received_at || "—"}</td>
               <td className="px-2.5 py-2 text-xs text-slate-600">{item.destination || "—"}</td>

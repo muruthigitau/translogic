@@ -1,4 +1,5 @@
 import { Search, Wand2 } from "lucide-react";
+import DocLink from "@/components/common/DocLink";
 import { Badge, Button, Checkbox, Spinner, TextInput } from "@/components/pages/common/ui";
 import { money, shortDate } from "@/components/pages/common/constants";
 
@@ -90,11 +91,13 @@ const InvoiceAllocator = ({
                       />
                     </td>
                     <td className="px-2 py-2">
-                      <span className="block text-xs font-semibold text-slate-800">
-                        {invoice.name}
-                      </span>
+                      <DocLink
+                        doctype="Sales Invoice"
+                        name={invoice.name}
+                        className="text-xs font-semibold"
+                      />
                       {invoice.payment_term ? (
-                        <span className="text-[11px] text-slate-400">{invoice.payment_term}</span>
+                        <span className="block text-[11px] text-slate-400">{invoice.payment_term}</span>
                       ) : null}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-xs text-slate-500">

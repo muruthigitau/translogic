@@ -1,7 +1,11 @@
 import { motion } from "framer-motion";
 import { useFrappeGetCall } from "frappe-react-sdk";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
+import DocLink from "@/components/common/DocLink";
+import { getDocRoute } from "@/utils/docRoutes";
 import QuickEntryModal from "../list/quickentry";
 
 const LinkField = ({
@@ -18,6 +22,7 @@ const LinkField = ({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isQuickEntryModalOpen, setIsQuickEntryModalOpen] = useState(false);
   const inputRef = useRef(null);
+  const navigate = useNavigate();
 
   const targetDocType = field?.options;
 
@@ -142,15 +147,35 @@ const LinkField = ({
 
   const openLink = () => {
     const docName = typeof value === "object" ? value?.name : value;
-    if (targetDocType && docName) {
-      window.open(
-        `/app/${targetDocType.toLowerCase().replace(/\s+/g, "-")}/${docName}`,
-        "_blank",
-      );
-    }
+    // Prefer the hub page (the desk path would leave the SPA).
+    const route = getDocRoute(targetDocType, docName);
+    if (route) navigate(route);
   };
 
   if (hidden || preview) return null;
+
+  // Read-only documents (submitted/draft detail forms): the value stays a real
+  // link so the related page can be opened from the field itself.
+  if (readOnly) {
+    const linkedName = typeof value === "object" ? value?.name : value;
+    if (!linkedName) {
+      return (
+        <div className="w-full px-1 py-1 text-sm text-slate-400">{placeholder}</div>
+      );
+    }
+    return (
+      <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5">
+        <DocLink
+          doctype={targetDocType}
+          name={linkedName}
+          className="text-sm font-semibold"
+        >
+          {searchTerm || linkedName}
+        </DocLink>
+        <ExternalLink size={12} className="shrink-0 text-slate-400" />
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full">
