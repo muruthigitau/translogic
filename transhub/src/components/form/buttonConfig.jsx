@@ -2,6 +2,7 @@ import {
   faChevronLeft,
   faChevronRight,
   faClone,
+  faEnvelope,
   faPlus,
   faPrint,
   faRefresh,
@@ -30,7 +31,7 @@ export const defaultButtons = [
     type: "primary",
     text: "Send Email",
     action: (props) => handleEmail(props),
-    icon: faSms,
+    icon: faEnvelope,
     group: "Common",
   },
   {

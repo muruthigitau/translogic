@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import useIsMobile from "@/hooks/useIsMobile";
 
 export const cx = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -26,21 +27,40 @@ export const Button = ({
   className,
   children,
   ...props
-}) => (
-  <button
-    type="button"
-    className={cx(
-      "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-      VARIANTS[variant] || VARIANTS.primary,
-      SIZES[size] || SIZES.md,
-      className,
-    )}
-    {...props}
-  >
-    {Icon ? <Icon size={size === "sm" ? 13 : 15} /> : null}
-    {children}
-  </button>
-);
+}) => {
+  const isMobile = useIsMobile();
+  const labelText = typeof children === "string" ? children.trim() : "";
+  // Secondary/danger actions with a single-word label (Prev, Next, Print,
+  // Duplicate, Delete…) collapse to icon-only buttons on phones so action rows
+  // stay on one line. Primary CTAs and multi-word actions keep their label.
+  const iconOnly =
+    isMobile &&
+    Boolean(Icon) &&
+    labelText.length > 0 &&
+    !labelText.includes(" ") &&
+    variant !== "primary" &&
+    variant !== "success";
+
+  return (
+    <button
+      type="button"
+      title={props.title || (iconOnly ? labelText : undefined)}
+      className={cx(
+        "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50",
+        VARIANTS[variant] || VARIANTS.primary,
+        SIZES[size] || SIZES.md,
+        iconOnly && "!h-8 !w-8 !p-0",
+        className,
+      )}
+      {...props}
+    >
+      {Icon ? <Icon size={size === "sm" ? 13 : 15} /> : null}
+      {children ? (
+        iconOnly ? <span className="sr-only">{children}</span> : children
+      ) : null}
+    </button>
+  );
+};
 
 export const PageShell = ({ title, subtitle, actions, children }) => (
   <div className="mx-auto flex min-h-full w-full max-w-[1500px] flex-col">

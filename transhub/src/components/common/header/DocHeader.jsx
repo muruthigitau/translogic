@@ -190,7 +190,7 @@ const DocHeader = ({
           <div className="flex-none w-auto max-w-full px-3 my-auto">
             <div className="h-full flex items-center gap-3">
               <Link to={link}>
-                <h5 className="mb-1 text-gray-900 font-bold">
+                <h5 className="mb-1 hidden text-gray-900 font-bold md:block">
                   {toTitleCase(title)}
                 </h5>
               </Link>
@@ -246,7 +246,7 @@ const DocHeader = ({
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-wrap space-x-2 w-full items- w-fit justify-start md:justify-end">
+              <div className="flex w-full min-w-0 items-center gap-2 md:flex-wrap md:justify-end">
                 <ButtonGroup buttons={buttons} />
                 {/* Workflow Actions Dropdown - uses same submit button styling */}
                 {hasWorkflow &&
@@ -258,7 +258,7 @@ const DocHeader = ({
                         onClick={() =>
                           setWorkflowDropdownOpen(!workflowDropdownOpen)
                         }
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-tl from-purple-700 to-pink-500 text-white !text-xs font-bold uppercase leading-normal rounded-lg shadow-md hover:shadow-lg hover:opacity-90 transition-all"
+                        className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-tl from-purple-700 to-pink-500 px-3 py-2 !text-xs font-bold uppercase leading-normal text-white shadow-md transition-all hover:opacity-90 hover:shadow-lg sm:px-4"
                         disabled={isTransitioning}
                       >
                         {isTransitioning ? (
@@ -272,7 +272,7 @@ const DocHeader = ({
                             className="h-4 w-4"
                           />
                         )}
-                        Actions
+                        <span className="hidden sm:inline">Actions</span>
                         <FontAwesomeIcon
                           icon={faChevronDown}
                           className="h-3 w-3"

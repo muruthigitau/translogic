@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Copy, FileText, ListOrdered, Plus, Printer, Save, Send, Trash2, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, FileText, ListOrdered, Plus, Printer, Save, Send, Trash2, XCircle } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import { API, callGet, callPost } from "@/components/pages/common/api";
@@ -302,6 +302,8 @@ const TradeEditorPage = ({ doctype }) => {
           <Button
             variant="secondary"
             size="sm"
+            icon={ChevronLeft}
+            title="Previous document"
             disabled={!doc?.neighbours?.previous}
             onClick={() => go(doc.neighbours.previous)}
           >
@@ -310,6 +312,8 @@ const TradeEditorPage = ({ doctype }) => {
           <Button
             variant="secondary"
             size="sm"
+            icon={ChevronRight}
+            title="Next document"
             disabled={!doc?.neighbours?.next}
             onClick={() => go(doc.neighbours.next)}
           >

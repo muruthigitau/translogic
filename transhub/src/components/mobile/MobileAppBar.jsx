@@ -2,7 +2,7 @@ import Search from "@/components/common/sidebar/Search";
 import { useNavbar } from "@/contexts/NavbarContext";
 import useAppLogo from "@/hooks/useAppLogo";
 import useBranding from "@/hooks/useBranding";
-import { ChevronLeft, Menu } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getParentRoute, isRootRoute } from "./navConfig";
 
@@ -16,9 +16,10 @@ const decode = (value = "") => {
 
 /**
  * Sticky mobile top bar: brand on list roots, back + page title on documents,
- * global search and the module drawer trigger.
+ * plus global search. The module drawer lives in the bottom tab bar ("More") so
+ * it is not duplicated here.
  */
-const MobileAppBar = ({ onOpenMenu }) => {
+const MobileAppBar = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { dashboardText } = useNavbar();
@@ -40,7 +41,10 @@ const MobileAppBar = ({ onOpenMenu }) => {
         : moduleName;
 
   const goBack = () => {
-    if (window.history.length > 1) navigate(-1);
+    // react-router stores the in-app history index; deep links start at 0 so we
+    // fall back to the parent list route instead of leaving the app.
+    const index = window.history.state?.idx;
+    if (typeof index === "number" && index > 0) navigate(-1);
     else navigate(getParentRoute(pathname));
   };
 
@@ -91,14 +95,6 @@ const MobileAppBar = ({ onOpenMenu }) => {
 
         <div className="flex shrink-0 items-center gap-1">
           <Search isCollapsed />
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label="Open modules"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/70 bg-white text-slate-500 transition-colors active:bg-slate-100"
-          >
-            <Menu size={18} />
-          </button>
         </div>
       </div>
     </header>

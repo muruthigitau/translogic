@@ -1,4 +1,11 @@
-import { Copy, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Plus,
+  Printer,
+  Trash2,
+} from "lucide-react";
 import { API, callPost } from "@/components/pages/common/api";
 import { Button } from "@/components/pages/common/ui";
 import { useModal } from "@/contexts/ModalContext";
@@ -44,6 +51,8 @@ const ItemActions = ({ data, navigate }) => {
       <Button
         variant="secondary"
         size="sm"
+        icon={ChevronLeft}
+        title="Previous item"
         disabled={!data?.neighbours?.previous}
         onClick={() => go(data.neighbours.previous)}
       >
@@ -52,6 +61,8 @@ const ItemActions = ({ data, navigate }) => {
       <Button
         variant="secondary"
         size="sm"
+        icon={ChevronRight}
+        title="Next item"
         disabled={!data?.neighbours?.next}
         onClick={() => go(data.neighbours.next)}
       >
@@ -60,6 +71,8 @@ const ItemActions = ({ data, navigate }) => {
       <Button
         variant="secondary"
         size="sm"
+        icon={Printer}
+        title="Print"
         disabled={!data?.name}
         onClick={() =>
           window.open(
@@ -76,6 +89,7 @@ const ItemActions = ({ data, navigate }) => {
         variant="secondary"
         size="sm"
         icon={Copy}
+        title="Duplicate"
         disabled={!data?.name}
         onClick={duplicate}
       >
@@ -85,6 +99,7 @@ const ItemActions = ({ data, navigate }) => {
         variant="danger"
         size="sm"
         icon={Trash2}
+        title="Delete"
         disabled={!data?.name}
         onClick={remove}
       >
