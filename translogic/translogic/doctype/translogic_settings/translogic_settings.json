@@ -1,18 +1,23 @@
 {
  "actions": [],
  "allow_bulk_edit": 1,
- "allow_rename": 1,
- "creation": "2026-08-08 09:54:59.960933",
+ "creation": "2026-12-03 13:33:57.527044",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "website",
+  "column_break_reni",
   "tracking_url",
-  "goods_received_whatsapp_template",
-  "goods_in_transit_whatsapp_template",
+  "communication_section",
+  "enable_whatsapp",
+  "whatsapp_account",
+  "notification_whatsapp_account",
+  "column_break_swrq",
   "goods_arrived_whatsapp_template",
   "goods_collected_whatsapp_template",
-  "notification_whatsapp_account",
+  "column_break_bgwo",
+  "goods_received_whatsapp_template",
+  "goods_in_transit_whatsapp_template",
   "crossborder_item_section",
   "crossborder_item_defaults",
   "location_section",
@@ -32,33 +37,58 @@
    "options": "URL"
   },
   {
+   "depends_on": "eval: doc.enable_whatsapp",
    "fieldname": "goods_received_whatsapp_template",
    "fieldtype": "Link",
    "label": "Goods Received WhatsApp Template",
    "options": "WhatsApp Templates"
   },
   {
+   "depends_on": "eval: doc.enable_whatsapp",
    "fieldname": "goods_in_transit_whatsapp_template",
    "fieldtype": "Link",
    "label": "Goods In Transit WhatsApp Template",
    "options": "WhatsApp Templates"
   },
   {
+   "depends_on": "eval: doc.enable_whatsapp",
    "fieldname": "goods_arrived_whatsapp_template",
    "fieldtype": "Link",
    "label": "Goods Arrived WhatsApp Template",
    "options": "WhatsApp Templates"
   },
   {
+   "depends_on": "eval: doc.enable_whatsapp",
    "fieldname": "goods_collected_whatsapp_template",
    "fieldtype": "Link",
    "label": "Goods Collected WhatsApp Template",
    "options": "WhatsApp Templates"
   },
   {
+   "depends_on": "eval: doc.enable_whatsapp",
    "fieldname": "notification_whatsapp_account",
    "fieldtype": "Link",
    "label": "Notification WhatsApp Account",
+   "options": "WhatsApp Account"
+  },
+  {
+   "fieldname": "communication_section",
+   "fieldtype": "Section Break",
+   "label": "Communication"
+  },
+  {
+   "default": "0",
+   "description": "Allow the communication centre and document actions to send WhatsApp messages through WABA Suite.",
+   "fieldname": "enable_whatsapp",
+   "fieldtype": "Check",
+   "label": "Enable WhatsApp"
+  },
+  {
+   "depends_on": "eval: doc.enable_whatsapp",
+   "description": "Account used when sending from the communication centre. Falls back to the notification account.",
+   "fieldname": "whatsapp_account",
+   "fieldtype": "Link",
+   "label": "WhatsApp Account",
    "options": "WhatsApp Account"
   },
   {
@@ -84,13 +114,26 @@
    "fieldtype": "Table",
    "label": "Received At and Destination per Company",
    "options": "Crossborder Item Location Default"
+  },
+  {
+   "fieldname": "column_break_reni",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_swrq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_bgwo",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-02 11:00:00.000000",
+ "modified": "2026-12-03 13:52:44.551985",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "TransLogic Settings",

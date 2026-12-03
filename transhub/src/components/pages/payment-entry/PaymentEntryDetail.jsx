@@ -4,6 +4,7 @@ import { Banknote, CheckCircle2, Save, Trash2, XCircle } from "lucide-react";
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import DocLink from "@/components/common/DocLink";
+import SendMessageButton from "@/components/pages/communication/SendMessageButton";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -350,6 +351,7 @@ const PaymentEntryDetail = () => {
       }
       actions={
         <>
+          <SendMessageButton doctype="Payment Entry" name={doc?.name} disabled={!doc?.name} />
           {!readOnly ? (
             <Button
               size="sm"

@@ -24,6 +24,7 @@
   "quantity",
   "exclude_in_inventory_list",
   "paid",
+  "tracking_url",
   "section_break_rwdh",
   "received_at",
   "column_break_mjmr",
@@ -221,6 +222,12 @@
    "fieldname": "customer_name",
    "fieldtype": "Data",
    "label": "Customer Name"
+  },
+  {
+   "fieldname": "tracking_url",
+   "fieldtype": "Data",
+   "label": "Tracking URL",
+   "options": "URL"
   }
  ],
  "grid_page_length": 50,
@@ -228,7 +235,7 @@
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-02 13:42:32.339937",
+ "modified": "2026-12-03 14:50:38.140058",
  "modified_by": "Administrator",
  "module": "TransLogic",
  "name": "Crossborder Item",

@@ -12,6 +12,7 @@ import {
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import DocLink from "@/components/common/DocLink";
+import SendMessageButton from "@/components/pages/communication/SendMessageButton";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -505,15 +506,18 @@ const CrossborderFlow = () => {
         </>
       }
       actions={
-        <Button
-          variant="danger"
-          size="sm"
-          icon={Trash2}
-          disabled={pointsLocked}
-          onClick={deleteJourney}
-        >
-          Delete
-        </Button>
+        <>
+          <SendMessageButton doctype="Crossborder" name={doc.name} />
+          <Button
+            variant="danger"
+            size="sm"
+            icon={Trash2}
+            disabled={pointsLocked}
+            onClick={deleteJourney}
+          >
+            Delete
+          </Button>
+        </>
       }
       sidebar={<RightSidebar reloadData={async () => reloadDesk?.()} />}
       activity={

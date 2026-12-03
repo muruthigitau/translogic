@@ -72,6 +72,13 @@ export const API = {
 		preview: "translogic.api.conversion.preview_conversion",
 		create: "translogic.api.conversion.create_conversion",
 	},
+	communication: {
+		bootstrap: "translogic.api.communication.get_communication_bootstrap",
+		list: "translogic.api.communication.list_recipients",
+		documentRecipients: "translogic.api.communication.get_document_recipients",
+		whatsappContext: "translogic.api.communication.get_whatsapp_context",
+		send: "translogic.api.communication.send_communication",
+	},
 	salesInvoice: {
 		get: "translogic.api.sales.get_sales_invoice",
 		save: "translogic.api.sales.save_sales_invoice",

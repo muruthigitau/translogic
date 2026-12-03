@@ -76,8 +76,11 @@ class CrossborderItem(Document):
 		self.generate_barcode()
 
 	def send_arrival_whatsapp_notification(self):
+		"""Goods-received template via the communication service (WABA Suite)."""
 		if not frappe.db.exists("DocType", "WhatsApp Message"):
 			return
+
+		from translogic.api.communication import send_whatsapp_template
 
 		receiver_no = (
 			getattr(self, "mobile_no", None)
@@ -91,10 +94,6 @@ class CrossborderItem(Document):
 		if not receiver_no:
 			return
 
-		whatsapp_account = frappe.db.get_single_value("TransLogic Settings", "notification_whatsapp_account")
-		if not whatsapp_account:
-			whatsapp_account = frappe.db.get_value("WhatsApp Account", {"is_default": 1}, "name") or "Test"
-
 		customer_name = getattr(self, "customer_name", None) or self.customer or "Customer"
 		location = getattr(self, "received_at", None) or getattr(self, "destination", None) or "Warehouse"
 		qty = getattr(self, "qty", None) or getattr(self, "quantity", None) or 1
@@ -102,31 +101,15 @@ class CrossborderItem(Document):
 		template_name = (
 			frappe.db.get_single_value("TransLogic Settings", "goods_received_whatsapp_template") or ""
 		)
-
 		tracking_url = frappe.db.get_single_value("TransLogic Settings", "tracking_url") or ""
 
-		message_payload = {
-			"template_name": template_name,
-			"body_values": [customer_name, self.name, str(qty), location, tracking_url],
-			"header": {},
-			"buttons": [],
-		}
-
-		frappe.get_doc(
-			{
-				"doctype": "WhatsApp Message",
-				"whatsapp_account": whatsapp_account,
-				"to": receiver_no,
-				"receiver_number": receiver_no,
-				"template": template_name,
-				"template_name": template_name,
-				"message_type": "Template",
-				"type": "Outgoing",
-				"message": frappe.as_json(message_payload),
-				"reference_doctype": "Crossborder Item",
-				"reference_name": self.name,
-			}
-		).insert(ignore_permissions=True)
+		return send_whatsapp_template(
+			template_name,
+			receiver_no,
+			body_values=[customer_name, self.name, str(qty), location, tracking_url],
+			reference_doctype="Crossborder Item",
+			reference_name=self.name,
+		)
 
 	def _save_attached_image(self, fieldname, content, file_name, error_title, error_message):
 		"""Save generated image content as an attached File and update the field."""

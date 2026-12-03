@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useIsMobile from "@/hooks/useIsMobile";
 
@@ -266,44 +267,70 @@ export const EmptyState = ({ title, description, action }) => (
 
 
 export const Modal = ({ open, title, onClose, children, footer, wide }) => {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+	useEffect(() => {
+		if (!open) return undefined;
+		const onKey = (event) => {
+			if (event.key === "Escape") onClose?.();
+		};
+		document.addEventListener("keydown", onKey);
 
-  if (!open) return null;
+		// Keep the page behind the dialog still while it is open.
+		const scroller = document.getElementById("app-scroll");
+		const previous = { body: document.body.style.overflow, app: scroller?.style.overflow };
+		document.body.style.overflow = "hidden";
+		if (scroller) scroller.style.overflow = "hidden";
 
-  return (
-    <div className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 backdrop-blur-sm md:items-center">
-      <div
-        className={cx(
-          "my-8 w-full rounded-2xl bg-white shadow-2xl",
-          wide ? "max-w-4xl" : "max-w-lg",
-        )}
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <h3 className="text-base font-bold text-slate-800">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="px-5 py-4">{children}</div>
-        {footer ? (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">
-            {footer}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
+		return () => {
+			document.removeEventListener("keydown", onKey);
+			document.body.style.overflow = previous.body || "";
+			if (scroller) scroller.style.overflow = previous.app || "";
+		};
+	}, [open, onClose]);
+
+	if (!open) return null;
+
+	// Rendered in a portal so a `backdrop-blur`/transform ancestor can never
+	// trap the fixed backdrop — the overlay always covers the whole viewport.
+	return createPortal(
+		<div
+			className="mobile-fade-in fixed inset-0 z-[1300] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-4"
+			onMouseDown={(event) => {
+				if (event.target === event.currentTarget) onClose?.();
+			}}
+		>
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-label={typeof title === "string" ? title : "Dialog"}
+				className={cx(
+					"mobile-safe-bottom mobile-sheet-up flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl",
+					"sm:my-8 sm:max-h-[85vh] sm:rounded-2xl",
+					wide ? "sm:max-w-4xl" : "sm:max-w-lg",
+				)}
+			>
+				<div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+					<h3 className="truncate text-base font-bold text-slate-800">{title}</h3>
+					<button
+						type="button"
+						onClick={onClose}
+						aria-label="Close"
+						className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+					>
+						<X size={18} />
+					</button>
+				</div>
+				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+					{children}
+				</div>
+				{footer ? (
+					<div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3">
+						{footer}
+					</div>
+				) : null}
+			</div>
+		</div>,
+		document.body,
+	);
 };
 
 export const DataTable = ({ columns, rows, rowKey = "name", onRowClick, empty }) => {

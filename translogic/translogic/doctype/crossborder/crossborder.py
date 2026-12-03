@@ -306,6 +306,8 @@ class Crossborder(Document):
 		if not frappe.db.exists("DocType", "WhatsApp Message"):
 			return
 
+		from translogic.api.communication import send_whatsapp_template
+
 		item_docs = {}
 		for name in item_names:
 			try:
@@ -357,28 +359,14 @@ class Crossborder(Document):
 							route.location,
 						]
 
-					message_payload = {
-						"template_name": template_name,
-						"body_values": body_values,
-						"header": {},
-						"buttons": [],
-					}
-
-					frappe.get_doc(
-						{
-							"doctype": "WhatsApp Message",
-							"whatsapp_account": whatsapp_account,
-							"to": receiver_no,
-							"receiver_number": receiver_no,
-							"template": template_name,
-							"template_name": template_name,
-							"message_type": "Template",
-							"type": "Outgoing",
-							"message": frappe.as_json(message_payload),
-							"reference_doctype": "Crossborder Item",
-							"reference_name": doc.name,
-						}
-					).insert(ignore_permissions=True)
+					send_whatsapp_template(
+						template_name,
+						receiver_no,
+						body_values=body_values,
+						reference_doctype="Crossborder Item",
+						reference_name=doc.name,
+						account=whatsapp_account,
+					)
 
 	def _warn_missing_items(self, route):
 		"""Items that should have moved at ``route`` but did not. Returns their names."""
@@ -476,27 +464,15 @@ def send_stage_notifications(crossborder_name, stop_type, location, items, subje
 					location,
 				]
 
-			message_payload = {
-				"template_name": template_name,
-				"body_values": body_values,
-				"header": {},
-				"buttons": [],
-			}
+			from translogic.api.communication import send_whatsapp_template
 
-			frappe.get_doc(
-				{
-					"doctype": "WhatsApp Message",
-					"whatsapp_account": whatsapp_account,
-					"to": receiver_no,
-					"receiver_number": receiver_no,
-					"template": template_name,
-					"template_name": template_name,
-					"message_type": "Template",
-					"type": "Outgoing",
-					"message": frappe.as_json(message_payload),
-					"reference_doctype": "Crossborder Item",
-					"reference_name": item_doc.name,
-				}
-			).insert(ignore_permissions=True)
+			send_whatsapp_template(
+				template_name,
+				receiver_no,
+				body_values=body_values,
+				reference_doctype="Crossborder Item",
+				reference_name=item_doc.name,
+				account=whatsapp_account,
+			)
 
 	return {}

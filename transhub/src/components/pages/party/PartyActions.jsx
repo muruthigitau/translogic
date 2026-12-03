@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Mail,
-  MessageSquare,
-  Plus,
-  Printer,
-  Trash2,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Plus, Printer, Trash2 } from "lucide-react";
+import SendMessageButton from "@/components/pages/communication/SendMessageButton";
 import { API, callPost } from "@/components/pages/common/api";
 import { Button, Modal } from "@/components/pages/common/ui";
 import { notify } from "@/utils/notify";
@@ -17,11 +9,7 @@ import { notify } from "@/utils/notify";
 const PartyActions = ({ config, data, onChanged, onDeleted }) => {
   const navigate = useNavigate();
   const [busy, setBusy] = useState("");
-  const [messageOpen, setMessageOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [channel, setChannel] = useState("Email");
-  const [subject, setSubject] = useState("Message from TransLogic");
-  const [message, setMessage] = useState("");
 
   const record = data?.name;
 
@@ -73,29 +61,6 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
     }
   };
 
-  const send = async () => {
-    setBusy("message");
-    try {
-      const result = await callPost(API.party.message, {
-        party_type: config.partyType,
-        name: record,
-        channel,
-        subject,
-        message,
-      });
-      notify.success(`${result.channel} sent to ${result.recipient}`);
-      setMessageOpen(false);
-      setMessage("");
-    } catch (error) {
-      notify.error(error.message);
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const recipients =
-    data?.contacts?.find((row) => row.is_primary) || data?.contacts?.[0];
-
   return (
     <>
       <Button
@@ -128,30 +93,6 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
       <Button
         variant="secondary"
         size="sm"
-        icon={Mail}
-        disabled={!record}
-        onClick={() => {
-          setChannel("Email");
-          setMessageOpen(true);
-        }}
-      >
-        Email
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon={MessageSquare}
-        disabled={!record}
-        onClick={() => {
-          setChannel("SMS");
-          setMessageOpen(true);
-        }}
-      >
-        Message
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
         icon={Copy}
         disabled={!record || busy === "duplicate"}
         onClick={duplicate}
@@ -171,64 +112,7 @@ const PartyActions = ({ config, data, onChanged, onDeleted }) => {
         New
       </Button>
 
-      <Modal
-        open={messageOpen}
-        title={`Send ${channel}`}
-        onClose={() => setMessageOpen(false)}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setMessageOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={send} disabled={busy === "message" || !message.trim()}>
-              {busy === "message" ? "Sending…" : "Send"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-3">
-          <label className="block text-xs font-semibold uppercase text-slate-500">
-            Channel
-            <select
-              value={channel}
-              onChange={(event) => setChannel(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            >
-              <option value="Email">Email</option>
-              <option value="SMS">SMS</option>
-              <option value="WhatsApp">WhatsApp</option>
-            </select>
-          </label>
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            Sending to{" "}
-            <span className="font-semibold text-slate-700">
-              {channel === "Email"
-                ? recipients?.email || data?.fields?.email_id || "no email"
-                : recipients?.mobile || data?.fields?.mobile_no || "no mobile"}
-            </span>
-          </p>
-          {channel === "Email" ? (
-            <label className="block text-xs font-semibold uppercase text-slate-500">
-              Subject
-              <input
-                value={subject}
-                onChange={(event) => setSubject(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              />
-            </label>
-          ) : null}
-          <label className="block text-xs font-semibold uppercase text-slate-500">
-            Message
-            <textarea
-              rows={5}
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              placeholder="Type your message…"
-            />
-          </label>
-        </div>
-      </Modal>
+      <SendMessageButton doctype={config.partyType} name={record} disabled={!record} />
 
       <Modal
         open={deleteOpen}

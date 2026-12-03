@@ -25,6 +25,7 @@ import CrossborderSupplierDetail from "./components/pages/supplier/CrossborderSu
 import CrossborderSupplierList from "./components/pages/supplier/CrossborderSupplierList";
 import CrossborderFlow from "./components/pages/crossborder/CrossborderFlow";
 import CrossborderList from "./components/pages/crossborder/CrossborderList";
+import CommunicationCenter from "./components/pages/communication/CommunicationCenter";
 import AppDashboard from "./components/workspace/AppDashboard";
 
 const AppRouter = () => {
@@ -72,6 +73,8 @@ const AppRouter = () => {
           <Route path="/payment-entry/:id" element={<PaymentEntryDetail />} />
           <Route path="/delivery-note" element={<DeliveryNoteList />} />
           <Route path="/delivery-note/:id" element={<DeliveryNoteDetail />} />
+
+          <Route path="/comm-center" element={<CommunicationCenter />} />
 
           <Route path="/app/:doctype" element={<AppList />} />
           <Route path="/app/:doctype/:id" element={<AppDetail />} />

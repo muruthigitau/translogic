@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useNavbar } from "@/contexts/NavbarContext";
 import DocLink from "@/components/common/DocLink";
+import SendMessageButton from "@/components/pages/communication/SendMessageButton";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -154,6 +155,7 @@ const ItemDetailPage = () => {
       actions={
         <>
           <ItemActions data={data} navigate={navigate} />
+          {data.name ? <SendMessageButton doctype="Crossborder Item" name={data.name} /> : null}
           {dirty ? (
             <Button
               size="sm"

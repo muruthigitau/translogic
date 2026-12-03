@@ -1,5 +1,6 @@
 import {
   faCartShopping,
+  faCommentDots,
   faFileInvoice,
   faMoneyBillTransfer,
   faPerson,
@@ -79,6 +80,16 @@ export const MODULE_SECTIONS = [
       },
     ],
   },
+  {
+    label: "Communication",
+    items: [
+      {
+        label: "Message centre",
+        to: "/comm-center",
+        icon: faCommentDots,
+      },
+    ],
+  },
 ];
 
 export const ALL_MODULES = MODULE_SECTIONS.flatMap((section) => section.items);
@@ -97,6 +108,7 @@ const LIST_ROOTS = [
   "/sales-invoice",
   "/payment-entry",
   "/delivery-note",
+  "/comm-center",
 ];
 
 /** `/app/<doctype>` or one of the module list routes (no document selected). */

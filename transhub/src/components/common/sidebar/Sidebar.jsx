@@ -9,6 +9,7 @@ import { fetchData } from "@/utils/Api";
 import {
   faAngleDoubleRight,
   faCartShopping,
+  faCommentDots,
   faDashboard,
   faFileInvoice,
   faMoneyBillTransfer,
@@ -160,6 +161,12 @@ const Sidebar = () => {
                 <hr className="h-px my-2 bg-transparent bg-gradient-to-r from-transparent via-slate-200 to-transparent w-full" />
 
                 <ul className="flex flex-col w-full items-center overflow-visible">
+                  <SidebarList
+                    icon={faCommentDots}
+                    text={isCollapsed ? "" : "Communication"}
+                    link="/comm-center"
+                    active={dashboardText === "Communication"}
+                  />
                   <SidebarList
                     icon={faCartShopping}
                     text={isCollapsed ? "" : "Crossborder Item"}

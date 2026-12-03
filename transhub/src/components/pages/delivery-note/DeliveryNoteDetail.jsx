@@ -15,6 +15,7 @@ import {
 import { useNavbar } from "@/contexts/NavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import DocLink from "@/components/common/DocLink";
+import SendMessageButton from "@/components/pages/communication/SendMessageButton";
 import { API, callGet, callPost } from "@/components/pages/common/api";
 import DetailShell from "@/components/pages/common/DetailShell";
 import useDeskDocument from "@/components/pages/common/useDeskDocument";
@@ -505,6 +506,7 @@ const DeliveryNoteDetail = () => {
       }
       actions={
         <>
+          <SendMessageButton doctype="Delivery Note" name={doc?.name} disabled={!doc?.name} />
           <Button
             variant="secondary"
             size="sm"

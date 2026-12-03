@@ -154,6 +154,25 @@ doc_events = {
 }
 
 
+# Communication
+# -------------
+# E-mail and SMS use Frappe's own configuration (Email Account / Email Template,
+# SMS Settings). WhatsApp is delivered by the WABA Suite app: TransLogic only
+# creates a `WhatsApp Message` (see translogic.api.communication) and WABA
+# Suite's own `WhatsApp Message.after_insert` hook performs the send, so no
+# WhatsApp API credentials or hooks live in this app.
+whatsapp_integration = {
+	"app": "waba_suite",
+	"message_doctype": "WhatsApp Message",
+	"template_doctype": "WhatsApp Templates",
+	"account_doctype": "WhatsApp Account",
+	"settings": {
+		"enable_field": "enable_whatsapp",
+		"account_field": "whatsapp_account",
+	},
+}
+
+
 # Scheduled Tasks
 # ---------------
 
