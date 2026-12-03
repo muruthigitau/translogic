@@ -25,15 +25,16 @@ export const MODULE_SECTIONS = [
         icon: faPerson,
       },
       {
+        label: "Item",
+        to: "/crossborder-item",
+        createTo: "/crossborder-item/new",
+        icon: faCartShopping,
+      },
+      {
         label: "Supplier",
         to: "/crossborder-supplier",
         createTo: "/crossborder-supplier/new",
         icon: faSailboat,
-      },
-      {
-        label: "Crossborder Item",
-        to: "/crossborder-item",
-        icon: faCartShopping,
       },
       {
         label: "Crossborder",
