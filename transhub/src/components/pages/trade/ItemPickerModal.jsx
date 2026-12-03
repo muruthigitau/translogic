@@ -85,6 +85,11 @@ const ItemPickerModal = ({
     [rows],
   );
 
+  // The control grows a row at a time as items are picked (roughly four chips
+  // per row on the wide modal), and stops growing once the list can scroll.
+  const chipRows = Math.ceil(selected.length / 4);
+  const pickerHeight = `${Math.min(3.25 + chipRows * 1.75, 12)}rem`;
+
   const add = () => {
     if (!selected.length) return;
     onSelect(
@@ -139,7 +144,7 @@ const ItemPickerModal = ({
             </div>
           ) : null}
 
-          <div className="item-multiselect">
+          <div className="item-multiselect" style={{ "--picker-height": pickerHeight }}>
             <ReactSelect
               isMulti
               isSearchable

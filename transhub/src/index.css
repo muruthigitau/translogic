@@ -153,17 +153,22 @@ body {
 }
 
 /*
- * Roomier multi-select used by the crossborder item picker: a tall control so
- * many chosen items stay visible, and a long option list.
+ * Roomier multi-select used by the crossborder item picker: the control grows
+ * with the number of chosen items (the component sets --picker-height), keeping
+ * the modal compact until something is selected.
  */
+.item-multiselect {
+	--picker-height: 3.25rem;
+}
 .item-multiselect .custom-select__control {
-	min-height: 9rem !important;
+	min-height: var(--picker-height) !important;
 	align-items: flex-start !important;
 	padding: 0.35rem 0.4rem !important;
 	border-radius: 0.75rem !important;
+	transition: min-height 150ms ease;
 }
 .item-multiselect .custom-select__value-container {
-	max-height: 9.5rem;
+	max-height: calc(var(--picker-height) - 1rem);
 	overflow-y: auto;
 	gap: 0.25rem;
 	padding-top: 0.15rem !important;
