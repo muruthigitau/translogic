@@ -11,15 +11,15 @@ app_license = "agpl-3.0"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "translogic",
-# 		"logo": "/assets/translogic/logo.png",
-# 		"title": "TransLogic",
-# 		"route": "/translogic",
-# 		"has_permission": "translogic.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "translogic",
+		"logo": "/assets/translogic/logo.png",
+		"title": "TransLogic",
+		"route": "/transhub",
+		# "has_permission": "translogic.api.permission.has_app_permission"
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -284,4 +284,6 @@ whatsapp_integration = {
 # ignore_translatable_strings_from = []
 
 
-website_route_rules = [{'from_route': '/transhub/<path:app_path>', 'to_route': 'transhub'},]
+website_route_rules = [
+	{"from_route": "/transhub/<path:app_path>", "to_route": "transhub"},
+]
