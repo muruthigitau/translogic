@@ -14,7 +14,7 @@ app_license = "agpl-3.0"
 add_to_apps_screen = [
 	{
 		"name": "translogic",
-		"logo": "/assets/translogic/logo.png",
+		"logo": "/assets/translogic/favicon.png",
 		"title": "TransLogic",
 		"route": "/transhub",
 		# "has_permission": "translogic.api.permission.has_app_permission"
